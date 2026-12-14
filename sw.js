@@ -6,7 +6,7 @@ const isPage = r => r.mode === 'navigate' || /\.(html|json)$/.test(new URL(r.url
 async function netFirst(r) {
   const c = await caches.open(C);
   try {
-    const res = await Promise.race([fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }), new Promise((_, j) => setTimeout(j, 3500))]);
+    const res = await Promise.race([fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }), new Promise((_, j) => setTimeout(j, self.navigator && self.navigator.onLine === false ? 1 : 20000))]);
     if (res && res.ok) c.put(r, res.clone());
     return res;
   } catch (e) {
