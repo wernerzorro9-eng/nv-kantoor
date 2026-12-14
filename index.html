@@ -1457,7 +1457,7 @@ function npCard(a){let c=$('npcard');if(!c){c=document.createElement('div');c.id
  c.setAttribute('aria-label',title);c.querySelector('.npx').setAttribute('aria-label',en?'Close':'Maak toe');
  const go=c.querySelector('.npgo');go.textContent='';(NPBR[sup]||[]).forEach(b=>{const img=document.querySelector('#hmgrid .hm-card img[alt="'+b+'"]');if(!img)return;const btn=document.createElement('button');btn.type='button';btn.textContent=en?'See '+b+' products':'Sien '+b+' se produkte';btn.addEventListener('click',()=>{npHide();img.closest('button').click()});go.appendChild(btn)});
  go.hidden=!go.childNodes.length;c.hidden=false}
-function npLogos(){if(window.__npLogos)return Promise.resolve();const o=window.__npLogos={};return Promise.race([Promise.all(['agricol','hygrotech','juava','kalkor','typhoon','winfert'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{o[n]=i;r()};i.onerror=r;i.src='img/np/'+n+'.jpg?v=2'}))),new Promise(r=>setTimeout(r,6000))])}
+function npLogos(){if(window.__npLogos)return Promise.resolve();const o=window.__npLogos={};return Promise.race([Promise.all(['agricol','hygrotech','juava','kalkor','typhoon','winfert','hipro'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{o[n]=i;r()};i.onerror=r;i.src=n==='hipro'?'img/logos/hipro.png':'img/np/'+n+'.jpg?v=2'}))),new Promise(r=>setTimeout(r,6000))])}
 
 $('fmpanel').addEventListener('click',e=>{if(e.target.id==='fmpanel')closePanel()});
 
@@ -3260,8 +3260,8 @@ function cow(coat, bounds) {
     box(1.1, 0.08, 0.9, M(acc), x + bw * 0.3, 2.05, bz + bd / 2 + 0.45, g);
     for (let i = 0; i < 2; i++) { const px = x - bw / 2 + 0.6 + i * 1.0, pz = bz + bd / 2 + 0.8; pallet(px, pz, g); for (let k = 0; k < 4; k++) box(0.8, 0.16, 0.5, M([acc, 0xf39a1e, 0xffffff, acc][k], { rough: 0.7 }), px, 0.12 + k * 0.16, pz, g, { r: 0.05 }); }
   };
-  shop(-w / 4, 0xf4f4f4, 0x1d2f6f, LB('hipro'));
-  shop(w / 4, 0xf7f1e6, 0x6a2c8f, LB('juava'));
+  const pbw = Math.min(bw * 0.92, 7);
+  const ptop = Math.max(logoBoard('hipro', 0x1d2f6f, -w / 4, bz + 0.3, pbw, g), logoBoard('juava', 0x6a2c8f, w / 4, bz + 0.3, pbw, g));
   // pet yard with a hedge, kennels, bowls and agility jumps
   const yz = d / 2 - 1.9, yw = w - 1.2, yd = 3.0;
   box(yw, 0.04, yd, M(0x8fc152, { rough: 1 }), 0, 0, yz, g, { sh: false });
@@ -3272,7 +3272,7 @@ function cow(coat, bounds) {
   const bnd = [a.x - yw * U / 2 + 0.6, a.x + yw * U / 2 - 0.6, a.z + (yz - yd / 2) * U + 0.6, a.z + (yz + yd / 2) * U - 0.6];
   [0xc8a060, 0x2a2420, 0xf0e6d0, 0x8a5a2a, 0xe0c890, 0x4a3a30, 0xd8a050, 0x1e1e1e].forEach(c => critter('dog', c, bnd, U));
   [0x9a9a9a, 0xe0802a, 0x2a2a2a, 0xf2f2f2, 0xc89a6a, 0x6a6a6a].forEach(c => critter('cat', c, bnd, U));
-  a.top = 3.6 * U;
+  a.top = (ptop + 0.6) * U;
 }
 
 // ---------- chemical store ----------
@@ -3332,33 +3332,32 @@ function logoPlate(logo, w, h, x, y, z, p, ry = 0) {
   panel(signTex(LB(logo)), w, h, 0, 0, 0.035, s);
   return s;
 }
+// ---------- groot logo-bord (vervang die verskaffers se hoofgeboue) ----------
+function logoBoard(logo, acc, x, z, BW, p, ry = 0) {
+  const s = new THREE.Group(); s.position.set(x, 0, z); s.rotation.y = ry; p.add(s);
+  const BH = BW / 2, LEG = Math.max(1.4, BW * 0.2), steel = MET(0x2f3236), D = 0.34;
+  const draw = (c, W, H) => { c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); if (!drawLogo(c, logo, 0, 0, W, H, 0.07) && BRAND[logo]) { c.save(); c.scale(W / 1024, H / 512); BRAND[logo](c, 1024, 512); c.restore(); } };
+  const tex = signTex(draw, 2048, 1024);
+  // fondamente en twee stewige pale
+  for (const lx of [-BW * 0.3, BW * 0.3]) { box(0.9, 0.25, 0.9, M(0xbdb8ad, { rough: 0.9 }), lx, 0, 0, s); box(0.38, LEG + BH * 0.55, 0.38, steel, lx, 0.25, 0, s); }
+  // raam in die verskaffer se kleur, wit vlak met die logo voor en agter
+  box(BW + 0.36, BH + 0.36, D, M(acc, { rough: 0.45 }), 0, LEG + 0.25 - 0.18, 0, s, { r: 0.05 });
+  panel(tex, BW, BH, 0, LEG + 0.25 + BH / 2, D / 2 + 0.012, s);
+  panel(tex, BW, BH, 0, LEG + 0.25 + BH / 2, -D / 2 - 0.012, s, Math.PI);
+  box(BW + 0.5, 0.12, D + 0.24, steel, 0, LEG + 0.25 + BH + 0.18, 0, s);
+  // ligte bo-op wat die bord belig
+  for (let i = 0; i < 3; i++) { const lx = (i - 1) * BW * 0.33; box(0.06, 0.06, 0.7, steel, lx, LEG + 0.25 + BH + 0.2, 0.45, s, { sh: false }); box(0.34, 0.14, 0.2, MET(0x3a3d41), lx, LEG + 0.25 + BH + 0.12, 0.82, s, { sh: false }); }
+  // netjiese plantbak met struike aan die voet
+  box(BW * 0.9, 0.35, 1.1, M(0x8b8478, { rough: 0.9 }), 0, 0, 0.9, s);
+  for (let k = 0; k < Math.floor(BW * 0.9 / 0.55); k++) shrub(-BW * 0.43 + 0.3 + k * 0.55, 0.9, s, 0.26, [0x3f7a2a, 0x4d8f35][k % 2]).position.y += 0.35;
+  return LEG + 0.25 + BH + 0.4;
+}
 function hq(a, logo, acc, o = {}) {
   const { g, w, d } = site(a, o.ground || CONC);
   const SH = 1.45, bw = Math.min(w * 0.58, 9.5), bd = Math.min(d * 0.36, 4.0), bx = -w / 2 + bw / 2 + 0.7, bz = -d / 2 + bd / 2 + 0.7, fz = bz + bd / 2;
   const wall = M(0xf1efe9, { rough: 0.6 }), dark = M(0x3b3f44, { rough: 0.5 });
-  box(bw + 0.3, 0.12, bd + 0.3, M(0xb9b4a8), bx, 0, bz, g);
-  box(bw, SH * 2, bd, wall, bx, 0.12, bz, g);
-  // grondvloer: glasfront; boonste vloer: lintvensters; kleurband tussen die vloere
-  glassFront(bw * 0.66, SH * 0.82, bx - bw * 0.14, 0.18, fz + 0.04, g, 9, 2);
-  glassFront(bw * 0.92, SH * 0.6, bx, 0.12 + SH + 0.32, fz + 0.04, g, 12, 1);
-  glassFront(bd * 0.8, SH * 0.6, bx - bw / 2 - 0.04, 0.12 + SH + 0.32, bz, g, 5, 1, -Math.PI / 2);
-  glassFront(bd * 0.8, SH * 0.6, bx + bw / 2 + 0.04, 0.12 + SH + 0.32, bz, g, 5, 1, Math.PI / 2);
-  box(bw + 0.08, 0.16, bd + 0.08, M(acc, { rough: 0.5 }), bx, 0.12 + SH - 0.06, bz, g, { sh: false });
-  box(bw + 0.16, 0.32, bd + 0.16, dark, bx, 0.12 + SH * 2, bz, g);
-  for (let i = 0; i < 5; i++) box(0.06, SH * 0.6, 0.18, dark, bx - bw * 0.4 + i * bw * 0.2, 0.12 + SH + 0.32, fz + 0.1, g, { sh: false });
-  // ingangstoring met die logo voor en op die kant
-  const tx = bx + bw / 2 - 1.0, tw = 1.9, th = SH * 2 + 0.9;
-  box(tw, th, bd + 0.5, dark, tx, 0.12, bz + 0.1, g);
-  logoPlate(logo, tw - 0.3, (tw - 0.3) / 2, tx, 0.12 + th - 0.25, fz + 0.37, g);
-  logoPlate(logo, bd * 0.7, bd * 0.35, tx + tw / 2 + 0.01, 0.12 + th - 0.25, bz + 0.1, g, Math.PI / 2);
-  box(0.9, 1.15, 0.05, GLASS, tx, 0.18, fz + 0.36, g, { sh: false });
-  box(tw + 0.6, 0.1, 1.2, MET(0xcfd3d6), tx, 1.3, fz + 0.9, g);
-  for (const s of [-1, 1]) box(0.07, 1.3, 0.07, MET(0x9aa0a6), tx + s * (tw / 2 + 0.2), 0, fz + 1.4, g);
-  // logo ook bo-op die agterkant sodat dit van die pad af sigbaar is
-  logoPlate(logo, bw * 0.4, bw * 0.2, bx - bw * 0.15, 0.12 + SH * 2 + 0.32 + bw * 0.2 + 0.05, bz - bd / 2 + 0.1, g, Math.PI);
-  // dak: lugversorgers en sonpanele
-  for (let i = 0; i < 3; i++) box(0.55, 0.35, 0.55, MET(0xa0a6ac), bx - bw / 2 + 0.8 + i * 0.8, 0.12 + SH * 2 + 0.32, bz - bd * 0.2, g);
-  for (let i = 0; i < 4; i++) { const pv = box(1.0, 0.05, 0.7, M(0x1d3a6a, { metal: 0.4, rough: 0.3 }), bx + 0.4 + i * 1.05 - bw * 0.15, 0.12 + SH * 2 + 0.5, bz + bd * 0.12, g, { sh: false }); pv.rotation.x = -0.35; }
+  const tx = bx + bw / 2 - 1.0, BWd = Math.min(bw * 0.95, 8.5);
+  const bTop = logoBoard(logo, acc, bx, bz + 0.3, BWd, g);
   // pakhuisvleuel met rolluike
   const wx0 = bx + bw / 2 + 0.6, ww = Math.min(w / 2 - 0.6 - wx0, 7.5);
   if (ww > 2.5 && !o.noWing) {
@@ -3386,7 +3385,7 @@ function hq(a, logo, acc, o = {}) {
     for (const s of [-1, 1]) { box(0.9, 0.07, 0.3, M(0x8a5a2a), tx + s * 1.0, 0.35, lz, g); for (const q of [-0.35, 0.35]) box(0.06, 0.35, 0.25, MET(0x2a2a2a), tx + s * 1.0 + q, 0, lz, g); } } }
   const sw = Math.min(3.6, w * 0.3);
   signBoard(signTex(LB(logo)), sw, sw / 2, w / 2 - sw / 2 - 0.5, 0, d / 2 - 0.9, g, 0, 0.9);
-  a.top = (SH * 2 + 1.2) * U;
+  a.top = (bTop + 0.6) * U;
   return { g, w, d };
 }
 hq(F['Typhoon'], 'typhoon', 0x1d4fa8);
