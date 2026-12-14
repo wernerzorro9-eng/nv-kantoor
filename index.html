@@ -1305,7 +1305,7 @@ window.addEventListener('resize',fit);window.addEventListener('load',fit);if(doc
 #fmbar .sp{flex:1}
 #fmbar button{font:600 16px/1 inherit;font-family:inherit;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer}
 #fmbar button:hover,#fmbar button:focus-visible{background:#fff;color:var(--brand,#385b00);outline:none}
-#fmrot{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:12px;width:min(480px,90vw);padding:0;background:none;box-shadow:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#fmtilt{position:absolute;left:14px;top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;height:min(420px,62%);touch-action:none;user-select:none;-webkit-user-select:none} #fmtilt .rl{color:#fff;font-size:18px;line-height:1;text-shadow:0 1px 3px rgba(0,0,0,.7)} #ttrack{position:relative;flex:1;width:36px;cursor:pointer;touch-action:none} #ttrack::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:4px;margin-left:-2px;border-radius:2px;background:rgba(255,255,255,.85);box-shadow:0 1px 3px rgba(0,0,0,.55)} #tknob{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--accent,#ff6a06);border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;cursor:grab;outline:none} #tknob:focus-visible{box-shadow:0 0 0 4px #ffd54a} #fmtilt.held #tknob{cursor:grabbing;transform:scale(1.12)} #fmrot{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:12px;width:min(480px,90vw);padding:0;background:none;box-shadow:none;touch-action:none;user-select:none;-webkit-user-select:none}
 #fmrot .rl{color:#fff;font-size:18px;line-height:1;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 #rtrack{position:relative;flex:1;height:36px;cursor:pointer;touch-action:none}
 #rtrack::before{content:'';position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:rgba(255,255,255,.85);box-shadow:0 1px 3px rgba(0,0,0,.55)}
@@ -1356,7 +1356,7 @@ const home=document.getElementById('home');
 const hero=document.querySelector('.hm-top .hm-row');
 const pb=document.createElement('button');pb.type='button';pb.id='hmplaas';pb.textContent='Plaas';hero.appendChild(pb);
 const farm=document.createElement('div');farm.id='farm';farm.hidden=true;
-farm.innerHTML='<div id="fmbar"><img src="img/logos/nylverspreiders-wit2.png" alt="Nylverspreiders"><span class="sp"></span><button type="button" class="fmsr" id="fmsrch" aria-label="Soek"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button type="button" id="fmhome"></button><button type="button" id="fmback"></button></div><div id="fmsw"></div><div id="fmload"></div><div id="fmlabels"></div><div id="fmhint"></div><div id="fmrot" role="group" aria-label="Draai"><span class="rl" aria-hidden="true">\u27f2</span><div id="rtrack"><div id="rknob" role="slider" tabindex="0" aria-label="Draai" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></div></div><span class="rl" aria-hidden="true">\u27f3</span></div><div id="fmpanel" hidden role="dialog" aria-modal="true" aria-labelledby="fmbt"><div id="fmbox"><div id="fmbh"><h3 id="fmbt"></h3><button type="button" class="fmsr" id="fmbsrch" aria-label="Soek"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button type="button" id="fmbx" aria-label="Close">&times;</button></div><div id="shop"><div class="shelf" id="shelf"></div></div><div id="counter"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="20" width="32" height="20" rx="3"/><rect x="13" y="8" width="22" height="12" rx="2"/><path d="M14 27h4M22 27h4M30 27h4M14 33h4M22 33h4M30 33h4"/></svg><span id="ctext"></span><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 36h28M14 36a10 10 0 0 1 20 0M24 26v-2M21 22h6"/></svg></div></div></div>';
+farm.innerHTML='<div id="fmbar"><img src="img/logos/nylverspreiders-wit2.png" alt="Nylverspreiders"><span class="sp"></span><button type="button" class="fmsr" id="fmsrch" aria-label="Soek"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button type="button" id="fmhome"></button><button type="button" id="fmback"></button></div><div id="fmsw"></div><div id="fmload"></div><div id="fmlabels"></div><div id="fmhint"></div><div id="fmtilt" role="group" aria-label="Kantel"><span class="rl" aria-hidden="true">\u2191</span><div id="ttrack"><div id="tknob" role="slider" tabindex="0" aria-label="Kantel" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="180" aria-valuenow="90"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6-6 6 6M6 15l6 6 6-6"/></svg></div></div><span class="rl" aria-hidden="true">\u2193</span></div><div id="fmrot" role="group" aria-label="Draai"><span class="rl" aria-hidden="true">\u27f2</span><div id="rtrack"><div id="rknob" role="slider" tabindex="0" aria-label="Draai" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></div></div><span class="rl" aria-hidden="true">\u27f3</span></div><div id="fmpanel" hidden role="dialog" aria-modal="true" aria-labelledby="fmbt"><div id="fmbox"><div id="fmbh"><h3 id="fmbt"></h3><button type="button" class="fmsr" id="fmbsrch" aria-label="Soek"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button type="button" id="fmbx" aria-label="Close">&times;</button></div><div id="shop"><div class="shelf" id="shelf"></div></div><div id="counter"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="20" width="32" height="20" rx="3"/><rect x="13" y="8" width="22" height="12" rx="2"/><path d="M14 27h4M22 27h4M30 27h4M14 33h4M22 33h4M30 33h4"/></svg><span id="ctext"></span><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 36h28M14 36a10 10 0 0 1 20 0M24 26v-2M21 22h6"/></svg></div></div></div>';
 home.appendChild(farm);
 const $=id=>document.getElementById(id);
 const T={af:{plaas:'Plaas',back:'← Terug',load:'Plaas word gelaai…',fail:'Kon nie die 3D plaas laai nie. Kyk jou internet en probeer weer.',hint:'Sleep om rond te beweeg \u00b7 hou die knoppie onder vas en skuif om te draai \u00b7 knyp of rol om te zoom \u00b7 tik op \u2019n gebou',home:'\u2302 Depo',
@@ -1442,7 +1442,7 @@ const NPAG={'Sojabone':['Sojabone','Soybeans'],'Koring':['Korings','Wheat'],'Haw
  'Meerjarige grasse':['Ander Grasse','Eragrostis','Langswenkgras','Subtropiese grasse','Other Grasses','Tall Fescue','Subtropical grasses']};
 function npGo(a){const nm=a.name.trim(),sup=a.sup;let b=null,cs=null;
  if(sup==='Agricol'){b='ag';cs=NPAG[nm]||null}
- else if(sup==='Typhoon')b='ty';else if(sup==='Kalkor')b='ka';else if(sup==='Winfert')b='wi';
+ else if(sup==='Typhoon')b='ty';else if(sup==='Bontera')b='bo';else if(sup==='Agrilibrium')b='me';else if(sup==='Soygro')b='so';else if(sup==='Quantum')b='qu';else if(sup==='Kalkor')b='ka';else if(sup==='Winfert')b='wi';
  else if(sup==='Hi-Pro · Juava'){const pt=window.__npHitPt;b=pt&&pt.x<a.x?'hp':'ju'}
  else if(sup==='Hygrotech'){b='hy';if(a.kind==='veg')cs=['Saad','Seeds'];else if(a.kind==='nursery')cs=['Kwekery','Nurseries'];else if(a.kind==='chemstore')cs=['Landbouchemie','Agro-Chemicals']}
  if(!b||typeof window.npOpen!=='function')return false;npHide();window.npOpen(b,cs);return true}
@@ -1463,7 +1463,7 @@ $('fmpanel').addEventListener('click',e=>{if(e.target.id==='fmpanel')closePanel(
 
 // ---------- 3D ----------
 let renderer,scene,camera,controls,clock,tmp,tick=[],picks=[];
-function frontView(){const W=farm.clientWidth||innerWidth,H=farm.clientHeight||innerHeight,k=W/H<1?1.7:1;camera.position.set(0,150*k,240*k);if(controls){controls.target.set(0,6,-6);controls.update()}}
+function frontView(){window.__tiltA=null;const W=farm.clientWidth||innerWidth,H=farm.clientHeight||innerHeight,k=W/H<1?1.7:1;camera.position.set(0,150*k,240*k);if(controls){controls.target.set(0,6,-6);controls.update()}}
 function start(){if(running||!built)return;running=true;clock.getDelta();resize();requestAnimationFrame(loop)}
 function resize(){if(!renderer)return;const w=farm.clientWidth,h=farm.clientHeight;FW=w;FH=h;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 window.addEventListener('resize',resize);
@@ -1491,7 +1491,7 @@ function build(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0xd7e8ef);scene.fog=new THREE.Fog(0xd2e3e8,260,900);
  camera=new THREE.PerspectiveCamera(42,W/H,1,2600);
  controls=new THREE.OrbitControls(camera,renderer.domElement);frontView();controls.enableDamping=true;controls.dampingFactor=.1;controls.addEventListener('start',()=>{PF.busy=true});controls.addEventListener('end',()=>{clearTimeout(PF._bt);PF._bt=setTimeout(()=>{PF.busy=false;PF.force=true},350)});controls.enablePan=true;controls.enableZoom=false;controls.screenSpacePanning=false;controls.panSpeed=1.2;
- controls.minDistance=22;controls.maxDistance=400;controls.minPolarAngle=.3;controls.maxPolarAngle=1.22;controls.rotateSpeed=.8;
+ controls.minDistance=22;controls.maxDistance=400;controls.minPolarAngle=.01;controls.maxPolarAngle=1.5;controls.rotateSpeed=.8;
  controls.enableRotate=false;controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN};controls.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.PAN,RIGHT:THREE.MOUSE.PAN};
  controls.addEventListener('change',()=>{const g=controls.target;const cx=Math.max(-215,Math.min(330,g.x)),cz=Math.max(-395,Math.min(240,g.z));if(cx!==g.x||cz!==g.z){camera.position.x+=cx-g.x;camera.position.z+=cz-g.z;g.x=cx;g.z=cz}});
  clock=new THREE.Clock();
@@ -1502,7 +1502,7 @@ function build(){
  // nuwe perseel in die middel: die agterste deel van die ou plaas skuif 30 terug, die voorste deel 16 vorentoe
  const cutB=x=>x<-101?-37:x>101?-11.5:-28,cutF=x=>x<-101?15:x>101?35:47,regOf=(x,z)=>z<cutB(x)?-1:z>cutF(x)?1:0,SHZ={'-1':-30,'0':0,'1':16},Pz=(x,z)=>z+SHZ[regOf(x,z)];
  // ronde 2: groot verskafferblokke; ou dele skuif in sones (koordinate na die eerste skuif)
- const ZT=(x,z)=>x>100&&z>45?[115,0]:x>120&&z>=-12&&z<45?[115,0]:x>120&&z<-12&&z>-138?[115,0]:z<-68?[0,-145]:x<-100&&z>-40&&z<15?[0,66]:x<-110&&z>78&&z<119?[-34,-248]:x<-110&&z>=119&&z<165?[18,-290]:x>-90&&x<-30&&z>75&&z<122?[47,54]:x>14&&x<58&&z>73&&z<122?[34,54]:x>-18&&x<18&&z>122&&z<154?[30,14]:x>-40&&x<40&&z>=154&&z<200?[28,24]:[0,0];
+ const ZT=(x,z)=>x>100&&z>45?[115,0]:x>120&&z>=-12&&z<45?[115,0]:x>120&&z<-12&&z>-138?[115,0]:z<-68?[0,-145]:x<-100&&z>-40&&z<15?[0,0]:x<-110&&z>78&&z<119?[-34,-213]:x<-110&&z>=119&&z<165?[18,-255]:x>-90&&x<-30&&z>75&&z<122?[47,54]:x>14&&x<58&&z>73&&z<122?[34,54]:x>-18&&x<18&&z>122&&z<154?[30,14]:x>-40&&x<40&&z>=154&&z<200?[28,24]:[0,0];
  const FM=(x,z)=>{if(FM.raw)return [x,z];const zc=Pz(x,z),t=ZT(x,zc);return [x+t[0],zc+t[1]]};
  let keepMode=0;{const _add=scene.add.bind(scene);scene.add=(...o)=>{if(keepMode)o.forEach(x=>x.userData.keep=1);return _add(...o)}}
 
@@ -1680,7 +1680,7 @@ function build(){
  label('depo',0,32,-6,'main',open('depo'));
 
  // Werswinkel
- const wers=shed({key:'wers',x:-59,z:-9,w:26,d:18,h:11.5,rise:4.5,door:10,doorH:7,wall:0xc4573a,roof:0x6f777b,trim:0xe9e4d6});
+ const wers=shed({key:'wers',x:-59,z:-9,w:26,d:18,h:11.5,rise:4.5,door:10,doorH:7,wall:0xf07a1c,roof:0x6f777b,trim:0xe9e4d6});
  wallLogos(wers,logoMatFor('img/logos/werkswinkel.png'),26,18,11.5,7.8);
  {const g=wers,st=M(0x555c60);box(2.4,1.4,1.2,st,-7,1.1,4,g);box(6,.25,2.4,M(0x8a6a44),4,1.6,4,g);[[1.4,3],[6.6,3],[1.4,5],[6.6,5]].forEach(p=>box(.25,1.3,.25,st,p[0],.9,p[1],g));
   const tr=new THREE.Group();tr.position.set(-6,0,12.5);tr.rotation.y=.5;g.add(tr);const gr=M(0x2e7d32),k=M(0x1d1d1d),yy=M(0xf2b705);
@@ -1689,7 +1689,7 @@ function build(){
  label('wers',-59,21,-9,'',open('wers'));
 
  // Tegniese stoor
- const tegn=shed({key:'tegn',x:61,z:-9,w:26,d:18,h:11.5,rise:4.5,door:11,doorH:7,wall:0x5e7f9b,roof:0x7d868a,trim:0xffffff});
+ const tegn=shed({key:'tegn',x:61,z:-9,w:26,d:18,h:11.5,rise:4.5,door:11,doorH:7,wall:0xf07a1c,roof:0x7d868a,trim:0xffffff});
  wallLogos(tegn,logoMatFor('img/logos/tegniese-kennis.png'),26,18,11.5,7.8);
  {const g=tegn;const tk=cyl(1.6,1.6,4.2,M(0xeeeeee),5,2.4,12.5,g,16);tk.rotation.z=Math.PI/2;box(5.2,.3,2.8,M(0x2f5a12),5,.75,12.5,g);
   [-1.4,1.4].forEach(z=>cyl(.65,.65,.45,M(0x1d1d1d),4,.65,12.5+z,g,12).rotation.x=Math.PI/2);box(10,.25,.5,M(0x2f5a12),5,1.7,14.4,g);
@@ -2210,7 +2210,7 @@ function build(){
 
  // Projekte: argitek/ingenieurskantoor
  {const g=new THREE.Group();g.position.set(0,0,122);g.rotation.y=Math.PI;scene.add(g);
-  const W2=28,D2=16,H1=6,H2=5.5,wh=M(0xf4f4f0),wl=M(0x4b4f54),dk=M(0x2b3a44),gl=M(0x7fc4ee,{transparent:true,opacity:.75}),gl2=M(0x4a90c8,{transparent:true,opacity:.8});
+  const W2=28,D2=16,H1=6,H2=5.5,wh=M(0xf07a1c),wl=M(0xf07a1c),dk=M(0x2b3a44),gl=M(0x7fc4ee,{transparent:true,opacity:.75}),gl2=M(0x4a90c8,{transparent:true,opacity:.8});
   box(W2+2,.4,D2+2,M(0xb8b8b0),0,.2,0,g);
   box(W2,H1,.4,wl,0,H1/2,-D2/2,g);box(.4,H1,D2,wl,-W2/2,H1/2,0,g);box(.4,H1,D2,wl,W2/2,H1/2,0,g);
   for(let i=0;i<6;i++){const x=-W2/2+2.3+i*4.7;box(4.2,4.2,.15,gl,x,2.7,D2/2,g).castShadow=false;box(.35,H1,.5,dk,x+2.35,H1/2,D2/2,g)}
@@ -2500,7 +2500,7 @@ function build(){
  {const pad=(w,d,x,z)=>{RPADS.push({cx:x,cz:z,ux:1,uz:0,hl:w/2,hw:d/2});const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),gravM.clone());m.material.map=grav.clone();m.material.map.needsUpdate=true;m.material.map.repeat.set(w/8,d/8);m.rotation.x=-Math.PI/2;m.position.set(x,.07,z);m.receiveShadow=true;m.userData.keep=1;scene.add(m)};
   pad(62,16.5,1,26.75);pad(30,13,-59,6.5);pad(30,13,61,6.5)}
  const NP_TREES=[[-88,-31,-20,60,34],[34,88,-20,20,16],[-88,88,-55,-28,22],[-70,-38,-162,-110,8],[34,70,-162,-110,8],[44,86,24,58,12],[-203,-100,17,27,8],[-200,-104,-116,-74,14],[-80,-45,-15,58,0]],
-  NP_NOTREE=[[-206,-97,-133,-91],[237,328,-252,-154],[97,208,-200,-150],[-206,-97,-46,17],[97,208,-16,31],[-76,-42,-21,14],[-46,-30,3,12],[43,79,-21,14],[38,48,3,12],[-37,-29,-35,70],[31,40,-35,70],[-37,-30,-58,-25],[19,25,-58,-25],[-29,29,-30,20],[-4,4,-60,-24],[-90,90,-35,-27]];
+  NP_NOTREE=[[-206,-97,-201,-151],[-206,-97,19,82],[97,208,10,58],[237,328,-252,-154],[97,208,-200,-150],[-206,-97,-46,17],[97,208,-16,31],[-76,-42,-21,14],[-46,-30,3,12],[43,79,-21,14],[38,48,3,12],[-37,-29,-35,70],[31,40,-35,70],[-37,-30,-58,-25],[19,25,-58,-25],[-29,29,-30,20],[-4,4,-60,-24],[-90,90,-35,-27]];
  window.__npBlocks=[[-204,81,-47,229]];
 
  // ================= NUWE PERSEEL: verskaffers rondom die oorspronklike depo =================
@@ -2590,8 +2590,8 @@ function sunflower() {
   for (const [h, an] of [[.7, 0], [1.15, 2.2], [1.55, 4.2]]) { const g = paint(new THREE.ShapeGeometry(lf, 6).rotateX(-Math.PI / 2), 0x5f9e45); g.scale(1.1 * k, k, 1.1 * k); g.rotateZ(-.35); g.rotateY(an); g.translate(0, h * k, 0); p.push(g); }
   const star = (Ro, Ri, n) => { const sh = new THREE.Shape(); for (let i = 0; i < n * 2; i++) { const t = i / (n * 2) * Math.PI * 2, rr = i % 2 ? Ri : Ro; i ? sh.lineTo(Math.cos(t) * rr, Math.sin(t) * rr) : sh.moveTo(rr, 0); } sh.closePath(); return new THREE.ShapeGeometry(sh); };
   const hy = 2.55 * k, hz = 0.12 * k;
-  const back = paint(star(.72, .38, 14), new THREE.Color(0xffe066).multiplyScalar(1.35)); back.rotateZ(.11); back.translate(0, 0, -.02); back.scale(k, k, k); back.rotateX(TILT); back.translate(0, hy, hz); p.push(back);
-  const front = paint(star(.68, .32, 14), new THREE.Color(0xfff08c).multiplyScalar(1.35)); front.scale(k, k, k); front.rotateX(TILT); front.translate(0, hy, hz); p.push(front);
+  const back = paint(star(.72, .38, 14), new THREE.Color(0xffc61a).multiplyScalar(1.9)); back.rotateZ(.11); back.translate(0, 0, -.02); back.scale(k, k, k); back.rotateX(TILT); back.translate(0, hy, hz); p.push(back);
+  const front = paint(star(.68, .32, 14), new THREE.Color(0xffe630).multiplyScalar(1.9)); front.scale(k, k, k); front.rotateX(TILT); front.translate(0, hy, hz); p.push(front);
   const disk = paint(new THREE.CylinderGeometry(.27, .27, .14, 16).rotateX(Math.PI / 2), 0x5a3416); disk.translate(0, 0, .04); disk.scale(k, k, k); disk.rotateX(TILT); disk.translate(0, hy, hz); p.push(disk);
   return mergeGeometries(p);
 }
@@ -2752,9 +2752,9 @@ const AREAS = [
   A('Groentetuin ', 'Hygrotech', [154, 187, 205, 228], 'veg', { info: VEG }),
 ];
 AREAS.push(
-  A('Bontera', 'Bontera', [-203, -43, -100, 14], 'office', { U: 3.2, anchor: 1, sign: 'bontera', accent: 0x549c24 }),
-  A('Agrilibrium', 'Agrilibrium', [100, -13, 205, 28], 'office', { U: 3.4, anchor: 1, sign: 'agrilibrium', accent: 0x6c9c0c }),
-  A('Soygro', 'Soygro', [-203, -130, -100, -94], 'soygro', { U: 3.2, anchor: 1, info: 'Mengaanleg met \'n mengtoring, mengvate, opgaartenks, pyprakke en IBC-houers.' }),
+  A('Bontera', 'Bontera', [-203, 22, -100, 79], 'office', { U: 3.2, anchor: 1, sign: 'bontera', accent: 0x549c24 }),
+  A('Agrilibrium', 'Agrilibrium', [100, 13, 205, 55], 'office', { U: 3.4, anchor: 1, sign: 'agrilibrium', accent: 0x6c9c0c }),
+  A('Soygro', 'Soygro', [-203, -198, -100, -154], 'soygro', { U: 3.2, anchor: 1, info: 'Mengaanleg met \'n mengtoring, mengvate, opgaartenks, pyprakke en IBC-houers.' }),
   A('Quantum sojas', 'Quantum', [240, -249, 325, -171], 'field', { U: 3.5, col: 0x47862f, info: 'Sojabone wat met \'n hoogloopspuit gespuit word.' }),
   A('Quantum', 'Quantum', [240, -169, 325, -157], 'qboard', { U: 3.4, anchor: 1 }),
   A('Kalkor werf', 'Kalkor', [-70, -106, 70, -77], 'yard', { U: 3.6, anchor: 1, logo: 'kalkor', accent: 0x6d9a1e }),
@@ -3009,29 +3009,39 @@ function plant(f, geos, o) {
 }
 plant(F['Sojabone'], [soy()], { row: 0.2, step: 0.13, top: 0.35, sway: 0.4, cols: [0x3f7a2c, 0x4b8a33, 0x6b4a2b] });
 plant(F['Quantum sojas'], [soy()], { row: 0.2, step: 0.13, top: 0.35, sway: 0.4, cols: [0x3f7a2c, 0x4b8a33, 0x6b4a2b] });
-// hoogloopspuit wat oor die sojas ry en spuit
-{ const f = F['Quantum sojas'], S = 3.5, sp = new THREE.Group(); sp.scale.setScalar(S); scene.add(sp);
-  const red = M(0xd8262e, { rough: 0.45 }), dk = MET(0x2a2c2f), wh = M(0xf4f4f4, { rough: 0.4 });
-  for (const sx of [-1.25, 1.25]) for (const sz of [-1.5, 1.5]) {
-    box(0.14, 1.45, 0.14, dk, sx, 0.55, sz, sp);
-    const wl = put(new THREE.CylinderGeometry(0.58, 0.58, 0.2, 20), M(0x1b1b1b, { rough: 0.9 }), sx, 0.58, sz, sp); wl.rotation.z = Math.PI / 2;
-    put(new THREE.CylinderGeometry(0.3, 0.3, 0.22, 14), MET(0xbfc3c7), sx, 0.58, sz, sp).rotation.z = Math.PI / 2;
+// hoogloopspuit (oranje en swart met 'n groen spuitboom) wat op en af oor die sojas ry en spuit
+{ const f = F['Quantum sojas'], S = 3.6, sp = new THREE.Group(); sp.scale.setScalar(S); scene.add(sp);
+  const OR = M(0xf06a14, { rough: 0.35 }), BK = M(0x26282c, { rough: 0.4 }), GR = M(0x3f8f2f, { rough: 0.5 }), RUB = M(0x161616, { rough: 0.95 }), dk = MET(0x2a2c2f);
+  // vier groot wiele met oranje velgte op lang bene
+  for (const sx of [-1.2, 1.2]) for (const sz of [-1.45, 1.55]) {
+    const t = put(new THREE.CylinderGeometry(0.66, 0.66, 0.3, 26), RUB, sx, 0.66, sz, sp); t.rotation.z = Math.PI / 2;
+    const r = put(new THREE.CylinderGeometry(0.42, 0.42, 0.32, 22), OR, sx, 0.66, sz, sp); r.rotation.z = Math.PI / 2;
+    put(new THREE.CylinderGeometry(0.12, 0.12, 0.34, 10), dk, sx, 0.66, sz, sp).rotation.z = Math.PI / 2;
+    box(0.16, 1.0, 0.2, dk, sx * 0.92, 0.66, sz, sp);
   }
-  for (const sz of [-1.5, 1.5]) box(2.64, 0.16, 0.22, dk, 0, 1.95, sz, sp);
-  box(0.7, 0.3, 4.3, red, 0, 2.0, 0, sp, { r: 0.06 });
-  box(1.15, 0.95, 1.05, red, 0, 2.3, 1.75, sp, { r: 0.08 });
-  box(1.17, 0.55, 0.9, GLASS, 0, 2.62, 1.8, sp, { sh: false });
-  const tk = put(new THREE.CylinderGeometry(0.62, 0.62, 1.9, 22), wh, 0, 2.95, -0.25, sp); tk.rotation.x = Math.PI / 2;
-  box(1.0, 0.5, 0.7, red, 0, 2.3, -1.6, sp);
-  // spuitboom agter met spuitkoppies en 'n fyn sproei
-  const BW2 = 10.5, by = 1.25, bz = -2.35;
-  box(BW2, 0.1, 0.1, MET(0x9aa0a6), 0, by, bz, sp); box(BW2 * 0.96, 0.06, 0.06, MET(0x9aa0a6), 0, by + 0.32, bz, sp);
-  for (let x = -BW2 / 2; x <= BW2 / 2 + 0.01; x += 0.75) box(0.05, 0.32, 0.05, MET(0x9aa0a6), x, by, bz, sp, { sh: false });
-  box(0.12, 0.8, 0.12, dk, 0, by, bz + 0.3, sp);
-  const mist = new THREE.MeshBasicMaterial({ color: 0xe8f4ff, transparent: true, opacity: 0.28, depthWrite: false });
-  const cone = new THREE.ConeGeometry(0.32, 1.0, 10, 1, true);
-  for (let x = -BW2 / 2 + 0.2; x <= BW2 / 2; x += 0.5) put(cone, mist, x, by - 0.5, bz, sp, false);
-  const z0 = f.z - f.d / 2 + 4 * S, z1 = f.z + f.d / 2 - 4 * S, lanes = [-1, 0, 1].map(k => f.x + k * Math.min(f.w / 3, BW2 * S));
+  for (const sz of [-1.45, 1.55]) box(2.3, 0.16, 0.24, dk, 0, 1.62, sz, sp);
+  box(0.5, 0.22, 4.0, dk, 0, 1.5, 0.05, sp);
+  // oranje romp met die swart enjinkap agter
+  box(1.35, 0.62, 2.6, OR, 0, 1.72, -0.35, sp, { r: 0.12 });
+  box(1.4, 0.75, 1.55, BK, 0, 2.2, -0.95, sp, { r: 0.16 });
+  box(1.42, 0.14, 1.2, OR, 0, 2.75, -0.95, sp, { r: 0.06 });
+  box(1.38, 0.5, 0.9, OR, 0, 2.2, 0.35, sp, { r: 0.12 });
+  // kajuit voor met groot vensters, swart stile en oranje dak
+  box(1.3, 0.35, 1.1, OR, 0, 1.75, 1.6, sp, { r: 0.08 });
+  box(1.22, 1.0, 1.0, GLASS, 0, 2.1, 1.6, sp, { sh: false });
+  for (const [x, z] of [[-0.6, 1.1], [0.6, 1.1], [-0.6, 2.1], [0.6, 2.1]]) box(0.07, 1.0, 0.07, BK, x, 2.1, z, sp);
+  box(1.4, 0.14, 1.25, OR, 0, 3.1, 1.6, sp, { r: 0.05 });
+  box(0.9, 0.22, 0.18, OR, 0, 1.55, 2.2, sp, { r: 0.05 });
+  // groen spuitboom agter, oopgevou, met traliewerk en 'n fyn sproei
+  const BW2 = 10.5, by = 1.05, bz = -2.25;
+  box(1.2, 0.7, 0.35, GR, 0, by, bz + 0.15, sp);
+  for (const yy of [by, by + 0.42]) box(BW2, 0.09, 0.09, GR, 0, yy, bz, sp);
+  for (let x = -BW2 / 2; x <= BW2 / 2 + 0.01; x += 0.5) { box(0.05, 0.42, 0.05, GR, x, by, bz, sp, { sh: false }); const dg = box(0.04, 0.6, 0.04, GR, x + 0.25, by + 0.05, bz, sp, { sh: false }); dg.rotation.z = 0.85; }
+  for (const sx of [-1, 1]) box(0.3, 0.3, 0.12, OR, sx * BW2 / 2, by + 0.1, bz, sp);
+  const mist = new THREE.MeshBasicMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0.3, depthWrite: false });
+  const cone = new THREE.ConeGeometry(0.34, 1.0, 10, 1, true);
+  for (let x = -BW2 / 2 + 0.25; x <= BW2 / 2; x += 0.5) put(cone, mist, x, by - 0.5, bz, sp, false);
+  const z0 = f.z - f.d / 2 + 4 * S, z1 = f.z + f.d / 2 - 4 * S, lanes = [-1, 0, 1].map(k => f.x + k * Math.min(f.w / 3, BW2 * S * 0.9));
   let lane = 0, dir = 1, z = z0;
   sp.position.set(lanes[0], 0.12, z0);
   tick.push(dt => { z += dir * dt * 5; if (z > z1 || z < z0) { z = Math.max(z0, Math.min(z1, z)); dir = -dir; lane = (lane + 1) % lanes.length; }
@@ -3047,7 +3057,7 @@ plant(F['Wit Mielies'], [maize(0xf4eed8), maize(0xece3c4)], { row: 0.32, step: 0
 plant(F['Dekgewasse'], [radish(), vetch(), greenOat(), babala(), forageSorghum(), fabaBean()], { weights: [5, 5, 5, 0.7, 0.7, 1.2], scatter: 1, step: 0.08, row: 0.25, top: 0.95, sc: [1.1, 1.5], dens: 2.2, sway: 0.6, cols: [0x4b8d3a, 0x7a4ab8, 0x6aab3e, 0xa89a6c] });
 plant(F['Kanola'], [canola()], { row: 0.12, step: 0.095, top: 0.6, sway: 0.5, cols: [0xf7dc12, 0xf0c808, 0x6f9a3a] });
 plant(F['Sorghum'], [sorghum()], { row: 0.3, step: 0.2, top: 1.2, sway: 0.07, shadow: 1, cols: [0x5b8c30, 0x93391b, 0x7e2d15] });
-plant(F['Sonneblomme'], [sunflower()], { row: 0.3, step: 0.27, top: 1.35, sway: 0.05, face: Math.PI / 4, shadow: 1, cols: [0xffdc5a, 0xfff08c, 0x5a8f31] });
+plant(F['Sonneblomme'], [sunflower()], { row: 0.3, step: 0.27, top: 1.35, sway: 0.05, face: Math.PI / 4, shadow: 1, cols: [0xf6c21c, 0xffe630, 0x5a8f31] });
 plant(F['Meerjarige grasse'], [perennial()], { scatter: 1, step: 0.15, row: 0.5, top: 0.85, sway: 0.5, sc: [1.0, 1.45], dens: 2.2, cols: [0xc4a95e, 0xd8bf78, 0xb0934c] });
 
 // ---------- vegetables: 12 crops, 4 rows each, every garden split in two ----------
@@ -3300,7 +3310,7 @@ function cow(coat, bounds) {
     for (let i = 0; i < 2; i++) { const px = x - bw / 2 + 0.6 + i * 1.0, pz = bz + bd / 2 + 0.8; pallet(px, pz, g); for (let k = 0; k < 4; k++) box(0.8, 0.16, 0.5, M([acc, 0xf39a1e, 0xffffff, acc][k], { rough: 0.7 }), px, 0.12 + k * 0.16, pz, g, { r: 0.05 }); }
   };
   const pbw = Math.min(bw * 0.98, 9.5);
-  const ptop = Math.max(logoBoard('hipro', 0x1d2f6f, -w / 4, bz + 0.3, pbw, g), logoBoard('juava', 0x6a2c8f, w / 4, bz + 0.3, pbw, g));
+  const ptop = Math.max(logoBoard('hipro', 0x1d2f6f, -w / 4, bz + 0.3, pbw, g, 0, a), logoBoard('juava', 0x6a2c8f, w / 4, bz + 0.3, pbw, g, 0, a));
   // pet yard with a hedge, kennels, bowls and agility jumps
   const yz = d / 2 - 1.9, yw = w - 1.2, yd = 3.0;
   box(yw, 0.04, yd, M(0x8fc152, { rough: 1 }), 0, 0, yz, g, { sh: false });
@@ -3372,7 +3382,7 @@ function logoPlate(logo, w, h, x, y, z, p, ry = 0) {
   return s;
 }
 // ---------- groot logo-bord (vervang die verskaffers se hoofgeboue) ----------
-function logoBoard(logo, acc, x, z, BW, p, ry = 0) {
+function logoBoard(logo, acc, x, z, BW, p, ry = 0, area = null) {
   const s = new THREE.Group(); s.position.set(x, 0, z); s.rotation.y = ry; p.add(s);
   const BH = BW / 2, LEG = Math.max(1.4, BW * 0.2), steel = MET(0x2f3236), D = 0.34;
   const draw = (c, W, H) => { c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); if (!drawLogo(c, logo, 0, 0, W, H, 0.07) && BRAND[logo]) { c.save(); c.scale(W / 1024, H / 512); BRAND[logo](c, 1024, 512); c.restore(); } };
@@ -3380,9 +3390,10 @@ function logoBoard(logo, acc, x, z, BW, p, ry = 0) {
   // fondamente en twee stewige pale
   for (const lx of [-BW * 0.3, BW * 0.3]) { box(0.9, 0.25, 0.9, M(0xbdb8ad, { rough: 0.9 }), lx, 0, 0, s); box(0.3, LEG - 0.1, 0.3, steel, lx, 0.25, 0, s); }
   // raam in die verskaffer se kleur, wit vlak met die logo voor en agter
-  box(BW + 0.36, BH + 0.36, D, M(acc, { rough: 0.45 }), 0, LEG + 0.25 - 0.18, 0, s, { r: 0.05 });
-  panel(tex, BW, BH, 0, LEG + 0.25 + BH / 2, D / 2 + 0.012, s);
-  panel(tex, BW, BH, 0, LEG + 0.25 + BH / 2, -D / 2 - 0.012, s, Math.PI);
+  const pk = [box(BW + 0.36, BH + 0.36, D, M(acc, { rough: 0.45 }), 0, LEG + 0.25 - 0.18, 0, s, { r: 0.05 }),
+  panel(tex, BW, BH, 0, LEG + 0.25 + BH / 2, D / 2 + 0.012, s),
+  panel(tex, BW, BH, 0, LEG + 0.25 + BH / 2, -D / 2 - 0.012, s, Math.PI)];
+  if (area) pk.forEach(m => { m.userData.area = area; pickables.push(m); });
   // netjiese plantbak met struike aan die voet
   box(BW * 0.9, 0.35, 1.1, M(0x8b8478, { rough: 0.9 }), 0, 0, 0.9, s);
   for (let k = 0; k < Math.floor(BW * 0.9 / 0.55); k++) shrub(-BW * 0.43 + 0.3 + k * 0.55, 0.9, s, 0.26, [0x3f7a2a, 0x4d8f35][k % 2]).position.y += 0.35;
@@ -3392,8 +3403,8 @@ function hq(a, logo, acc, o = {}) {
   const { g, w, d } = site(a, o.ground || CONC);
   const SH = 1.45, bw = Math.min(w * 0.58, 9.5), bd = Math.min(d * 0.36, 4.0), bx = -w / 2 + bw / 2 + 0.7, bz = -d / 2 + bd / 2 + 0.7, fz = bz + bd / 2;
   const wall = M(0xf1efe9, { rough: 0.6 }), dark = M(0x3b3f44, { rough: 0.5 });
-  const tx = bx + bw / 2 - 1.0, BWd = Math.min(40.8 / U, w - 1.2), bcx = -w / 2 + BWd / 2 + 0.6;
-  const bTop = logoBoard(logo, acc, bcx, bz + 0.3, BWd, g);
+  const tx = bx + bw / 2 - 1.0, BWd = o.boardW ? o.boardW / U : Math.min(40.8 / U, w - 1.2), bcx = o.boardW ? 0 : -w / 2 + BWd / 2 + 0.6;
+  const bTop = logoBoard(logo, acc, bcx, bz + 0.3, BWd, g, 0, a);
   // pakhuisvleuel met rolluike
   const wx0 = Math.max(bx + bw / 2, bcx + BWd / 2 + 0.4) + 0.6, ww = Math.min(w / 2 - 0.6 - wx0, 7.5);
   if (ww > 2.5 && !o.noWing) {
@@ -3424,7 +3435,7 @@ function hq(a, logo, acc, o = {}) {
   a.top = (bTop + 0.6) * U;
   return { g, w, d };
 }
-hq(F['Typhoon'], 'typhoon', 0x1d4fa8);
+hq(F['Typhoon'], 'typhoon', 0x1d4fa8, { boardW: 40.8 });
 hq(F['Kalkor'], 'kalkor', 0x6d9a1e);
 hq(F['Winfert'], 'winfert', 0x3c8a2a, { noWing: 1 });
 hq(F['Hygrotech'], 'hygrotech', 0x1f9a2e);
@@ -3432,7 +3443,7 @@ hq(F['Agricol'], 'agricol', 0xe8394f);
 hq(F['Bontera'], 'bontera', 0x549c24); hq(F['Agrilibrium'], 'agrilibrium', 0x6c9c0c);
 // Soygro: groot bord + mengaanleg vir chemikalieë
 { const SG = 0x0c843c, a = F['Soygro'], { g, w, d } = site(a);
-  const BWd = Math.min(40.8 / U, w * 0.45), bTop = logoBoard('soygro', SG, -w / 2 + BWd / 2 + 0.6, -d / 2 + 1.4, BWd, g);
+  const BWd = Math.min(40.8 / U, w * 0.45), bTop = logoBoard('soygro', SG, -w / 2 + BWd / 2 + 0.6, -d / 2 + 1.4, BWd, g, 0, a);
   const x0 = -w / 2 + BWd + 1.8, fw = w / 2 - 0.6 - x0, hw = Math.min(7.5, fw * 0.45), hd = Math.min(6, d - 3.2), hx = x0 + hw / 2, hz = -d / 2 + hd / 2 + 0.6;
   industrialHall(hw, 4.4, hd, hx, hz, g, SG);
   panel(signTex(LB('soygro')), 3.2, 1.6, hx, 2.9, hz + hd / 2 + 0.03, g);
@@ -3451,7 +3462,7 @@ hq(F['Bontera'], 'bontera', 0x549c24); hq(F['Agrilibrium'], 'agrilibrium', 0x6c9
 }
 // Quantum: groot bord langs die sojaland
 { const a = F['Quantum'], { g, w, d } = site(a);
-  const bTop = logoBoard('quantum', 0xd8262e, 0, -0.4, Math.min(40.8 / U, w - 1.2), g);
+  const bTop = logoBoard('quantum', 0xd8262e, 0, -0.4, Math.min(40.8 / U, w - 1.2), g, 0, a);
   a.top = (bTop + 0.6) * U;
 }
 // Weidings: dieselfde beeste as die ou plaas se voerkraal (dieselfde skaal en grafika)
@@ -3572,6 +3583,18 @@ window.__npAreas = AREAS; window.__LODS = LODS;
   const up=()=>{held=false;box2.classList.remove('held')};tr.addEventListener('pointerup',up);tr.addEventListener('pointercancel',up);tr.addEventListener('lostpointercapture',up);
   kn.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){setAz(az()+(e.key==='ArrowLeft'?-.12:.12));e.preventDefault()}});
   tick.push(()=>{const u=(az()+Math.PI)/(Math.PI*2);kn.style.left=(u*100).toFixed(2)+'%';kn.setAttribute('aria-valuenow',Math.round(u*360))})}
+ // kantel-skuifbalk links: bo = van agter af laag, middel = reg van bo, onder = van voor af laag (180 grade)
+ {const tr=$('ttrack'),kn=$('tknob'),box3=$('fmtilt');let held=false;const off=new THREE.Vector3();
+  const sph=()=>{off.copy(camera.position).sub(controls.target);const r=off.length();return {r,ph:Math.acos(Math.max(-1,Math.min(1,off.y/r))),th:Math.atan2(off.x,off.z)}};
+  window.__tiltA=null;
+  function setTilt(a){fly=null;const q=sph(),cur=window.__tiltA==null?q.ph:window.__tiltA,th0=q.th-(cur<0?Math.PI:0);window.__tiltA=a;const ph=Math.max(.012,Math.abs(a)),th=th0+(a<0?Math.PI:0),t=controls.target;
+   camera.position.set(t.x+q.r*Math.sin(ph)*Math.sin(th),t.y+q.r*Math.cos(ph),t.z+q.r*Math.sin(ph)*Math.cos(th));controls.update()}
+  const fromY=y=>{const r=tr.getBoundingClientRect();const u=Math.min(1,Math.max(0,(y-r.top)/r.height));return (u*2-1)*1.48};
+  tr.addEventListener('pointerdown',e=>{held=true;box3.classList.add('held');try{tr.setPointerCapture(e.pointerId)}catch(_){}setTilt(fromY(e.clientY));e.preventDefault()});
+  tr.addEventListener('pointermove',e=>{if(held)setTilt(fromY(e.clientY))});
+  const up=()=>{held=false;box3.classList.remove('held')};tr.addEventListener('pointerup',up);tr.addEventListener('pointercancel',up);tr.addEventListener('lostpointercapture',up);
+  kn.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){const c=window.__tiltA==null?sph().ph:window.__tiltA;setTilt(Math.max(-1.48,Math.min(1.48,c+(e.key==='ArrowUp'?-.08:.08))));e.preventDefault()}});
+  tick.push(()=>{if(!held){const q=sph();window.__tiltA=(window.__tiltA!=null&&window.__tiltA<0)?-q.ph:q.ph}const u=(window.__tiltA/1.48+1)/2;kn.style.top=(Math.max(0,Math.min(1,u))*100).toFixed(2)+'%';kn.setAttribute('aria-valuenow',Math.round(u*180))})}
  $('fmhome').addEventListener('click',()=>{fly={t:0,c0:camera.position.clone(),g0:controls.target.clone()}});
  tick.push(dt=>{if(!fly)return;fly.t=Math.min(1,fly.t+dt/1.1);const k=fly.t<.5?2*fly.t*fly.t:1-Math.pow(-2*fly.t+2,2)/2;camera.position.lerpVectors(fly.c0,homeCam,k);controls.target.lerpVectors(fly.g0,homeTg,k);if(fly.t>=1)fly=null});
  texts()}
