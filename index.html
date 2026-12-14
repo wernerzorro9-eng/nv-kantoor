@@ -3010,7 +3010,7 @@ function plant(f, geos, o) {
 plant(F['Sojabone'], [soy()], { row: 0.2, step: 0.13, top: 0.35, sway: 0.4, cols: [0x3f7a2c, 0x4b8a33, 0x6b4a2b] });
 plant(F['Quantum sojas'], [soy()], { row: 0.2, step: 0.13, top: 0.35, sway: 0.4, cols: [0x3f7a2c, 0x4b8a33, 0x6b4a2b] });
 // hoogloopspuit (oranje en swart met 'n groen spuitboom) wat op en af oor die sojas ry en spuit
-{ const f = F['Quantum sojas'], S = 3.6, sp = new THREE.Group(); sp.scale.setScalar(S); scene.add(sp);
+{ const f = F['Quantum sojas'], S = 3.6, sp = new THREE.Group(); sp.scale.setScalar(S); scene.add(sp); sp.userData.dyn = 1;
   const OR = M(0xf06a14, { rough: 0.35 }), BK = M(0x26282c, { rough: 0.4 }), GR = M(0x3f8f2f, { rough: 0.5 }), RUB = M(0x161616, { rough: 0.95 }), dk = MET(0x2a2c2f);
   // vier groot wiele met oranje velgte op lang bene
   for (const sx of [-1.2, 1.2]) for (const sz of [-1.45, 1.55]) {
