@@ -1464,20 +1464,22 @@ $('fmpanel').addEventListener('click',e=>{if(e.target.id==='fmpanel')closePanel(
 // ---------- 3D ----------
 let renderer,scene,camera,controls,clock,tmp,tick=[],picks=[];
 function start(){if(running||!built)return;running=true;clock.getDelta();resize();requestAnimationFrame(loop)}
-function resize(){if(!renderer)return;const w=farm.clientWidth,h=farm.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+function resize(){if(!renderer)return;const w=farm.clientWidth,h=farm.clientHeight;FW=w;FH=h;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 window.addEventListener('resize',resize);
-const PF={n:0,acc:0,cnt:0,pr:1,max:1,min:.75,last:0,force:true,
+const PF={busy:false,n:0,acc:0,cnt:0,pr:1,max:1,min:.75,last:0,force:true,
  init(){const d=devicePixelRatio||1;this.max=Math.min(d,2);this.pr=Math.min(d,1.5);this.min=Math.min(d,1)*.75;renderer.setPixelRatio(this.pr);renderer.shadowMap.autoUpdate=false;this.last=performance.now()},
- frame(){const now=performance.now(),ft=now-this.last;this.last=now;renderer.shadowMap.needsUpdate=this.force||(this.n++%3===0);this.force=false;
+ frame(){const now=performance.now(),ft=now-this.last;this.last=now;this.n++;renderer.shadowMap.needsUpdate=this.force||(!this.busy&&this.n%6===0);this.force=false;
   if(ft>250)return;this.acc+=ft;this.cnt++;if(this.cnt<40)return;const avg=this.acc/this.cnt;this.acc=this.cnt=0;
   if(avg>22&&this.pr>this.min){this.pr=Math.max(this.min,this.pr-.15);renderer.setPixelRatio(this.pr);resize();this.force=true}
   else if(avg<12&&this.pr<this.max){this.pr=Math.min(this.max,this.pr+.1);renderer.setPixelRatio(this.pr);resize();this.force=true}}};
 function loop(){if(!running)return;if(farm.hidden||home.hidden){running=false;return}
  requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
  tick.forEach(f=>f(dt,t));controls.update();PF.frame();renderer.render(scene,camera);
- const w=farm.clientWidth,h=farm.clientHeight;
- labels.forEach(l=>{tmp.copy(l.pos).project(camera);const vis=tmp.z<1&&Math.abs(tmp.x)<1.2&&Math.abs(tmp.y)<1.2;
-  l.el.style.display=vis?'':'none';if(vis)l.el.style.transform='translate('+((tmp.x+1)/2*w).toFixed(1)+'px,'+((1-tmp.y)/2*h).toFixed(1)+'px) translate(-50%,-100%)'})}
+ const w=FW||(FW=farm.clientWidth),h=FH||(FH=farm.clientHeight);
+ for(const l of labels){tmp.copy(l.pos).project(camera);const vis=tmp.z<1&&Math.abs(tmp.x)<1.2&&Math.abs(tmp.y)<1.2;
+  if(l._v!==vis){l._v=vis;l.el.style.display=vis?'':'none'}
+  if(vis){const tr='translate('+Math.round((tmp.x+1)/2*w)+'px,'+Math.round((1-tmp.y)/2*h)+'px) translate(-50%,-100%)';if(l._t!==tr){l._t=tr;l.el.style.transform=tr}}}}
+let FW=0,FH=0;
 
 function build(){
  const W=farm.clientWidth||innerWidth,H=farm.clientHeight||innerHeight,small=Math.min(W,H)<700;
@@ -1487,7 +1489,7 @@ function build(){
  farm.insertBefore(renderer.domElement,$('fmlabels'));
  scene=new THREE.Scene();scene.background=new THREE.Color(0xd7e8ef);scene.fog=new THREE.Fog(0xd2e3e8,260,900);
  camera=new THREE.PerspectiveCamera(42,W/H,1,2600);{const k=W/H<1?1.7:1;camera.position.set(125*k,145*k,205*k)}
- controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,6,0);controls.enableDamping=true;controls.dampingFactor=.1;controls.enablePan=true;controls.enableZoom=false;controls.screenSpacePanning=false;controls.panSpeed=1.2;
+ controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,6,0);controls.enableDamping=true;controls.dampingFactor=.1;controls.addEventListener('start',()=>{PF.busy=true});controls.addEventListener('end',()=>{clearTimeout(PF._bt);PF._bt=setTimeout(()=>{PF.busy=false;PF.force=true},350)});controls.enablePan=true;controls.enableZoom=false;controls.screenSpacePanning=false;controls.panSpeed=1.2;
  controls.minDistance=22;controls.maxDistance=400;controls.minPolarAngle=.3;controls.maxPolarAngle=1.22;controls.rotateSpeed=.8;
  controls.enableRotate=false;controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN};controls.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.PAN,RIGHT:THREE.MOUSE.PAN};
  controls.addEventListener('change',()=>{const g=controls.target;const cx=Math.max(-215,Math.min(330,g.x)),cz=Math.max(-395,Math.min(240,g.z));if(cx!==g.x||cz!==g.z){camera.position.x+=cx-g.x;camera.position.z+=cz-g.z;g.x=cx;g.z=cz}});
@@ -2518,7 +2520,7 @@ function build(){
   const U=g.attributes.uv.array;for(let i=0,j=0;i<P.length;i+=3,j+=2){const ax=Math.abs(N[i]),ay=Math.abs(N[i+1]),az=Math.abs(N[i+2]);let u,v;if(ax>=ay&&ax>=az){u=P[i+2]/depth+.5;v=P[i+1]/height+.5}else if(ay>=az){u=P[i]/width+.5;v=P[i+2]/depth+.5}else{u=P[i]/width+.5;v=P[i+1]/height+.5}U[j]=u;U[j+1]=v}
   return g}
  const $=id=>document.getElementById(id);
- const NPMOB=matchMedia('(pointer:coarse)').matches,R=(a,b)=>a+Math.random()*(b-a),NPMAX=NPMOB?2000:2900,NPFAR=NPMOB?.6:.75;
+ const NPMOB=matchMedia('(pointer:coarse)').matches,R=(a,b)=>a+Math.random()*(b-a),NPMAX=NPMOB?2000:2900,NPFAR=NPMOB?.4:.5;
 // ---------- helpers ----------
 function paint(g, hex) {
   g = g.index ? g.toNonIndexed() : g;
