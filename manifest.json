@@ -1,0 +1,17 @@
+{
+  "id": "/nv-kantoor/?app=nv-kantoor",
+  "name": "Nylverspreiders Kantoor",
+  "short_name": "NV Kantoor",
+  "description": "Nylverspreiders Kantoor – privaat",
+  "lang": "af",
+  "start_url": "./?app=nv-kantoor",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121a0c",
+  "theme_color": "#121a0c",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

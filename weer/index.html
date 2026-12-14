@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="af">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nylverspreiders Weer-app</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical farm briefing, plain Afrikaans, numbers first (Nylverspreiders brand)
+   IDEA: a Windy/Zoom Earth style world map you can zoom from continents down to the farm town, then the printed sheet below
+   PICTURE: full-screen dark map: land, borders, continents, countries, cities, a coloured weather field, pins, timeline
+   COLOUR and TYPE: Nylverspreiders dark green #0F2C4C, panels #143A63, orange #C9A55C, white text; Barlow
+   LAYOUT: map hero (search + views top, layers right, timeline bottom, place card on tap), then headline, tiles, chart, grid */
+:root{color-scheme:dark;
+ --navy:#0F2341;--or:#C9A55C;--gold2:#E4C37A;--champ:#EBDDBB;--red:#D9644A;--lime:#8BD63A;
+ --bg:#0A1628;--card:#13284A;--btn:#1A3157;
+ --ink:#F4F1EA;--mut:#9FB0C8;--rule:rgba(201,165,92,.22);--grid:#3C6EAA;
+ --glass:rgba(10,22,40,.88)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Semi Condensed",Barlow,sans-serif}
+button{font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.osmattr{position:absolute;right:6px;bottom:4px;z-index:5;font-size:10px;background:rgba(255,255,255,.8);color:#333;padding:1px 5px;border-radius:4px}.osmattr a{color:#333}
+.map{position:relative;height:min(90vh,860px);min-height:560px;background:linear-gradient(#0B2340,#061528);color:#fff;overflow:hidden;user-select:none;touch-action:pan-y}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#cv:active{cursor:grabbing}
+.glass{background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--rule);border-radius:12px}
+.top{position:absolute;left:14px;right:14px;top:14px;display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.brand{padding:8px 14px;display:flex;align-items:center;gap:12px;background:rgba(15,44,76,.96)}
+.brand img{height:40px;width:auto;display:block}
+.logo{display:flex;align-items:center;gap:8px;font:700 19px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:.06em}
+.logo svg{width:22px;height:22px}
+.brand h1{font-size:17px;line-height:1.15;margin:0;font-weight:600}
+.brand p{margin:0;font-size:12px;color:var(--mut)}
+.search{display:flex;align-items:center;padding:0 6px 0 12px;flex:1 1 220px;max-width:360px}
+.search input{flex:1;background:transparent;border:0;color:#fff;font:inherit;font-size:16px;min-height:44px;outline:none}
+.search input::placeholder{color:var(--mut)}
+.views{display:flex;gap:4px;padding:5px;flex-wrap:wrap}
+.views button,.zoom button{min-height:36px;padding:0 10px;border:0;border-radius:8px;background:var(--btn);color:#fff;font-size:14px}
+.views button:hover,.zoom button:hover{background:var(--rule)}
+.twohint{position:absolute;right:14px;bottom:92px;padding:6px 10px;font-size:12px;color:var(--mut);display:none;z-index:4}
+.layers{position:absolute;left:14px;bottom:154px;padding:6px;display:none;flex-direction:column;gap:3px;width:214px;z-index:5;box-shadow:0 12px 30px rgba(0,0,0,.45)}.layers.open{display:flex}
+.lbtn{position:absolute;left:14px;bottom:92px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:var(--gold2);cursor:pointer;z-index:5}
+.lbtn[aria-expanded=true]{background:linear-gradient(135deg,#E4C37A,#B8913F);color:#0A1628}
+.layers button{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:#fff;text-align:left;font-size:15px}
+.layers button i{width:12px;height:12px;border-radius:50%;flex:none}
+.layers button[aria-pressed=true]{background:var(--or);color:#fff;font-weight:600}
+.zoom{position:absolute;right:14px;bottom:100px;padding:5px;display:flex;flex-direction:column;gap:4px}
+.zoom button{width:40px;height:40px;padding:0;font-size:22px}
+.legend{position:absolute;left:76px;bottom:92px;padding:6px 10px;font-size:12px;width:250px;min-height:52px}
+.legend .bar{height:10px;border-radius:5px;margin:4px 0 3px}
+.legend .ticks{display:flex;justify-content:space-between;color:var(--mut)}
+.time{position:absolute;left:14px;right:14px;bottom:14px;padding:8px;display:flex;align-items:center;gap:8px}
+.play{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:var(--or);color:#fff;font-size:18px;font-weight:700}
+.days{display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x mandatory;flex:1;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.days button{flex:1 0 54px;scroll-snap-align:start;min-height:48px;border:0;border-radius:8px;background:var(--btn);color:#fff;font-size:13px;line-height:1.15;padding:4px 2px}
+.days button b{display:block;font-size:15px}
+.days button.w2{background:rgba(27,74,120,.5);color:var(--mut)}
+.days button[aria-pressed=true]{background:var(--or);color:#fff}
+.det{position:absolute;right:14px;top:92px;bottom:92px;width:min(430px,calc(100% - 28px));overflow:auto;padding:14px 16px;display:none}
+.det.on{display:block}
+.det h2{margin:0 44px 0 0;font-size:22px;line-height:1.15}
+.det .x{position:absolute;right:8px;top:8px;width:40px;height:40px;border:0;border-radius:50%;background:var(--btn);color:#fff;font-size:20px}
+.det .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.det .sum div{background:var(--btn);border-radius:8px;padding:6px 8px;font-size:12px;color:var(--mut)}
+.det .sum b{display:block;font-size:18px;color:#fff;font-family:"Barlow Semi Condensed",sans-serif}
+.det table{width:100%;border-collapse:collapse;font-size:13px}
+.det td,.det th{padding:5px 3px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+.det th{color:var(--mut);font-weight:500;font-size:12px}
+.det td:first-child,.det th:first-child{text-align:left}
+.det .w2 td{color:var(--mut)}
+.det .cur{background:rgba(201,165,92,.22)}
+.det .src{font-size:12px;color:var(--mut);margin:8px 0 0}
+.det .rt{margin:12px 0 4px}.det .rt h3{margin:10px 0 2px;font-size:17px}.det .rt p{margin:0 0 6px;font-size:14px}.det .rt p b{color:#8fd0ff}
+.det .rg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+.det .rg div{border-radius:4px;background:#143A63;text-align:center;font-size:10px;line-height:1.1;padding:3px 0;color:#A9C1DA}
+.det .rg div b{display:block;font-size:11px;color:inherit;min-height:12px;font-weight:700}
+.det .go{margin-top:10px;min-height:42px;padding:0 14px;border:0;border-radius:8px;background:var(--or);color:#fff;font-weight:600}
+.hot{color:#ff8a5c}.wet{color:#8fd0ff}
+.hrs{position:absolute;left:346px;right:70px;bottom:92px;padding:6px 12px;display:none;align-items:center;gap:10px;font-size:13px}
+.hrs.on{display:flex}.det.on~.hrs{right:460px}.det.on~.toast{display:none}.hrs input{flex:1;accent-color:#C9A55C;min-height:32px}.hrs b{min-width:46px;font-size:15px}
+.det .arr{display:inline-block;color:#C9A55C;font-weight:700}
+.ok{color:#8BD63A}.bad{color:#DF492C}.meh{color:#A9C1DA}
+.toast{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);padding:6px 12px;font-size:13px;color:#fff;white-space:nowrap;pointer-events:none}
+@media(max-width:760px){
+ .map{height:68vh;min-height:470px}#cv{touch-action:pan-y}.twohint{display:block;bottom:auto;top:100px;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}
+ .hrs,.hrs.on{display:none!important}
+ .top{right:14px;gap:6px}.brand{flex:1 1 100%;padding:6px 10px}.brand h1{font-size:15px}.brand img{height:32px}
+ .search{flex:1 1 100%;max-width:none}.views{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.views button{flex:none}
+ .layers{bottom:154px;left:14px;width:214px;padding:4px}
+ .layers button{font-size:13px;padding:0 10px;white-space:nowrap;min-height:36px;gap:8px}
+ .legend{width:calc(100% - 140px);max-width:250px;font-size:11px}.zoom{bottom:92px;flex-direction:row;padding:4px}.zoom button{width:36px}.zoom #zout{display:none}.det{top:14px;bottom:92px}.toast{bottom:204px;font-size:12px}}
+/* ---- sheet ---- */
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.head{font:600 clamp(22px,3vw,30px)/1.2 "Barlow Semi Condensed",sans-serif;margin:0 0 6px;text-wrap:balance}
+.meta{font-size:14px;color:var(--mut);margin:0 0 10px}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;margin-top:18px}
+h2{font-size:22px;margin:0 0 10px}
+ul{margin:0;padding-left:20px}li{margin:4px 0}
+.warn{border-left:4px solid var(--or);background:var(--card);padding:12px 16px;border-radius:0 8px 8px 0}
+.warn li::marker{color:var(--or)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:26px}
+.tile{background:var(--card);border-radius:10px;padding:14px 16px}
+.tile .k{font-size:14px;color:var(--mut)}
+.tile .big{font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.1;white-space:nowrap}
+.tile .w{font-size:14px}
+.tile.h .big{color:var(--or)}.tile.r .big{color:#8fd0ff}
+.head{color:#fff}
+.pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 14px;font-weight:600}
+.pick.kies{font-size:18px;margin:0 0 16px}.pick.kies input{font:inherit;font-size:17px;min-width:240px;min-height:46px;padding:0 14px;border-radius:8px;border:2px solid var(--or);background:#0F2341;color:#fff}.pick.kies input::placeholder{color:var(--mut)}
+.pick select{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border-radius:8px;border:2px solid var(--or);background:var(--card);color:var(--ink)}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:8px}
+.leg i{display:inline-block;width:14px;height:4px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.scroll{overflow:auto;border:1px solid var(--rule);border-radius:10px;max-height:80vh}
+.grid{border-collapse:separate;border-spacing:0;font-size:13px;width:max-content;min-width:100%}
+.grid th,.grid td{padding:6px 7px;text-align:center;border-bottom:1px solid var(--rule)}
+.grid thead th{position:sticky;top:0;z-index:3;background:var(--bg);font-weight:600;white-space:nowrap}
+.grid th.town{position:sticky;left:0;background:var(--bg);text-align:left;z-index:2;min-width:128px;font-weight:600}
+.grid thead th.town{z-index:4}
+.grid td.c{min-width:66px;line-height:1.3;white-space:nowrap}
+.grid td.c .t{font-weight:600}.grid td.c .p,.grid td.c .m{font-size:12px}
+.w2o{opacity:.82}
+.grid tr.sel th.town,.tlg tr.sel th.t{color:var(--or)}
+.grid td.tot{font-weight:700;background:var(--card)}
+.note{font-size:13px;color:var(--mut)}
+.bron{margin:4px 0 6px;padding-left:18px}.bron li{margin:2px 0}.bron b{color:#fff;font-weight:600}
+.tl{margin-top:30px}.tl .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.tl .bar button{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--rule);background:var(--card);color:#fff;font-size:15px}
+.tl .bar button[aria-pressed=true]{background:var(--or);border-color:var(--or)}
+.tlg{border-collapse:separate;border-spacing:2px;font-size:12px;width:max-content;min-width:100%}
+.tlg th{color:var(--mut);font-weight:500;padding:2px 0;text-align:center;min-width:24px}
+.tlg th.t{position:sticky;left:0;background:var(--bg);text-align:left;color:#fff;font-weight:600;font-size:14px;min-width:118px;padding-right:8px}
+.tlg td.h{height:26px;border-radius:4px;background:#143A63;text-align:center;color:#fff;font-size:10px}
+.tlg td.s{padding:2px 10px 2px 0;white-space:nowrap;font-size:13px;color:var(--mut);line-height:1.35}
+.tlg td.s b{color:#8fd0ff}
+.tlsum{font-size:17px;margin:0 0 10px}
+.mn{margin-top:34px}.mnwrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px;align-items:center}
+.mnbig{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.mnbig canvas{width:150px;height:150px}
+.mnbig b{font-size:20px;font-family:"Barlow Semi Condensed",sans-serif}.mnbig span{color:var(--mut);font-size:14px}
+.mnlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.mnev{background:var(--card);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.mnev canvas{width:40px;height:40px;flex:none}.mnev b{display:block;font-size:15px}.mnev span{font-size:13px;color:var(--mut)}
+.mnev.full{outline:2px solid var(--or)}
+.mnev span{display:block}.mnev .tt{margin-top:4px;line-height:1.25}.mnev .tt b{display:inline;font-size:16px;color:#fff}
+.mnstrip{display:flex;gap:6px;overflow-x:auto;margin-top:16px;padding-bottom:4px}
+.mnday{flex:0 0 58px;text-align:center;font-size:12px;color:var(--mut)}.mnday canvas{width:34px;height:34px;display:block;margin:0 auto 2px}.mnday b{color:#fff;display:block;font-size:13px}
+.days button canvas{width:16px;height:16px;display:block;margin:2px auto 0}
+@media(max-width:600px){.mnwrap{grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:start}.mnbig canvas{width:96px;height:96px}.mnbig b{font-size:15px;line-height:1.15}.mnbig span{font-size:12px}.mnlist{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.mnev{flex-direction:column;text-align:center;padding:8px 4px;gap:4px}.mnev canvas{width:32px;height:32px}.mnev b{font-size:13px;line-height:1.15}.mnev span{font-size:11px}.mnev .tt b{font-size:14px}}.tlsum b{color:#8fd0ff}
+.scale{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin:10px 0}
+.scale span{width:26px;height:14px;border-radius:3px;display:inline-block}
+footer{border-top:1px solid var(--rule)}
+#err{display:none;color:var(--red);font-weight:600}
+@media(max-width:860px){.cols{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.fig{min-height:280px}}
+
+
+.glass{border-color:rgba(201,165,92,.25)}
+.brand{background:linear-gradient(135deg,rgba(15,35,65,.96),rgba(10,22,40,.96))!important;border-color:rgba(201,165,92,.35)}
+.mnev.full{outline:1.5px solid var(--or);box-shadow:0 0 18px rgba(201,165,92,.25)}
+.layers button[aria-pressed=true],.days button[aria-pressed=true],.tl .bar button[aria-pressed=true]{background:linear-gradient(135deg,#E4C37A,#B8913F);color:#0A1628;border-color:transparent}
+.play{background:linear-gradient(135deg,#E4C37A,#B8913F)!important;color:#0A1628!important}
+.det .go{background:linear-gradient(135deg,#E4C37A,#B8913F);color:#0A1628}
+.det h2{color:var(--champ)}
+
+/* ===== HERONTWERP ===== */
+body{background:#EDF1F6;color:#0F2341;font-family:Inter,system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+body,body *{letter-spacing:0}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 48px}
+.view{display:none}.view.on{display:block;animation:vin .25s ease}
+@keyframes vin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.view:not(.view-map){--bg:#FFFFFF;--ink:#0F2341;--mut:#5A6A82;--rule:rgba(15,35,65,.12);--card:#F3F6FA;color:#0F2341}
+.view:not(.view-map) h1,.view:not(.view-map) h2,.view:not(.view-map) h3,.view:not(.view-map) .big{font-family:Inter,system-ui,sans-serif}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#err{display:none;color:#C0392B;font-weight:600}
+
+/* app-balk */
+.appbar{position:sticky;top:0;z-index:40;background:linear-gradient(120deg,#132B52 0%,#0F2341 45%,#0A1628 100%);border-bottom:1px solid rgba(201,165,92,.4);box-shadow:0 8px 24px rgba(10,22,40,.22)}
+.ab-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:10px 16px}
+.ab-brand{display:flex;align-items:center;gap:12px;color:#fff;flex:1;min-width:0}
+.ab-brand img{height:42px;width:auto;display:block}
+.ab-brand b{display:block;font-size:16px;font-weight:700;line-height:1.2}
+.ab-brand span{display:block;font-size:12px;color:#B9C6DA;line-height:1.35}
+.srch{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:0 8px 0 14px;min-height:46px;flex:0 1 400px;border:2px solid #C9A55C;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.srch svg{width:18px;height:18px;fill:#5A6A82;flex:none}
+.srch input{border:0;outline:0;font:inherit;font-size:16px;flex:1;min-height:42px;background:transparent;color:#0F2341;font-weight:600}
+.srch input::placeholder{color:#8794A8;font-weight:400}
+.srch:focus-within{box-shadow:0 0 0 4px rgba(201,165,92,.35)}
+.tabs{display:flex;gap:6px;max-width:1180px;margin:0 auto;padding:0 16px 10px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.06);color:#D3DCEA;font-weight:600;font-size:14px;white-space:nowrap;transition:background .2s,color .2s}
+.tabs button svg{width:18px;height:18px;fill:currentColor}
+.tabs button:hover{background:rgba(255,255,255,.12);color:#fff}
+.tabs button[aria-current=page]{background:linear-gradient(135deg,#E9CB86,#B8913F);color:#0A1628;border-color:transparent;box-shadow:0 4px 14px rgba(201,165,92,.35)}
+
+/* held-kaart */
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:24px 26px 22px;color:#fff;background:radial-gradient(120% 130% at 100% 0%,#3D72B5 0%,#1B3D70 40%,#0C1D3A 100%);box-shadow:0 26px 60px -20px rgba(12,29,58,.6)}
+.hero::before{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(246,195,67,.28),transparent 65%);pointer-events:none}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,#C9A55C,transparent)}
+.h-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:relative}
+.h-place{margin:0;font-size:32px;font-weight:800;line-height:1.1}
+.h-sub{margin:4px 0 0;font-size:14px;color:#C9D6EA}
+.h-day{text-align:right;flex:none}.h-day b{display:block;font-size:18px}.h-day span{font-size:13px;color:#C9D6EA}
+.h-main{display:flex;align-items:center;gap:20px;margin:16px 0 20px;position:relative}
+.h-main .wi{width:116px;height:116px;flex:none;filter:drop-shadow(0 10px 18px rgba(0,0,0,.3))}
+.h-temp b{display:block;font-size:88px;font-weight:800;line-height:.9;letter-spacing:-3px}
+.h-temp span{display:block;font-size:18px;color:#D5E0F0;margin-top:6px}
+.h-cond{margin-left:auto;text-align:right}.h-cond b{display:block;font-size:22px;font-weight:700}.h-cond small{display:block;font-size:13px;color:#C9D6EA;margin-top:3px}
+.h-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;position:relative}
+.chip{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:11px 13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.chip span{display:block;font-size:11px;color:#BFCCE0;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.chip b{display:block;font-size:21px;font-weight:700;margin:2px 0 1px}
+.chip small{display:block;font-size:12px;color:#C9D6EA}
+.chip .arr{display:inline-block;color:#E4C37A;font-weight:800}
+.chip.ok b{color:#A6E68A}.chip.bad b{color:#FFB59E}.chip.meh b{color:#FFE29A}
+.h-rain{margin-top:12px;display:flex;gap:10px;align-items:flex-start;background:rgba(79,166,242,.16);border:1px solid rgba(143,208,255,.3);border-radius:14px;padding:11px 14px;font-size:15px;position:relative}
+.h-rain svg{width:20px;height:20px;fill:#8FD0FF;flex:none;margin-top:1px}.h-rain span{color:#C9D6EA}
+.h-map{margin-top:14px;background:transparent;border:1px solid rgba(228,195,122,.6);color:#E9CB86;border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px;position:relative}
+.h-map:hover{background:rgba(228,195,122,.12)}
+
+/* 14-dae strook */
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:26px 2px 10px}
+.sec-h h2{margin:0;font-size:20px;font-weight:800}.sec-h span{font-size:13px;color:#6A7A92}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 14px;scrollbar-width:thin}
+.sd{flex:0 0 88px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 6px 10px;border-radius:20px;border:1px solid rgba(15,35,65,.07);background:#fff;color:#0F2341;box-shadow:0 4px 14px rgba(15,35,65,.06);transition:transform .15s,box-shadow .15s}
+.sd:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(15,35,65,.1)}
+.sd .wi{width:42px;height:42px}
+.sd-d{font-size:13px;font-weight:700}
+.sd-t b{font-size:19px;font-weight:800}.sd-t span{color:#6A7A92;margin-left:5px;font-size:14px}
+.sd-bar{width:60px;height:5px;border-radius:3px;background:#E5EAF1;position:relative;overflow:hidden}
+.sd-bar i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#4FA6F2,#F6C343,#E8743B)}
+.sd-p{font-size:12px;color:#2F7FC8;display:flex;align-items:center;gap:2px;font-weight:600}.sd-p svg{width:12px;height:12px;fill:currentColor}
+.sd.on{background:linear-gradient(160deg,#1E4479,#0C1D3A);color:#fff;border-color:transparent;box-shadow:0 12px 26px -8px rgba(12,29,58,.55)}
+.sd.on .sd-t span{color:#C7D3E6}.sd.on .sd-p{color:#8FD0FF}.sd.on .sd-bar{background:rgba(255,255,255,.18)}
+.sd.w2:not(.on){background:#F6F8FB}
+.sd-sep{flex:0 0 auto;display:flex;align-items:center;padding:0 2px}
+.sd-sep span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;color:#8A97AB;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+
+/* kaarte */
+.card{background:#fff;border-radius:22px;padding:20px 22px;box-shadow:0 1px 2px rgba(15,35,65,.05),0 12px 32px rgba(15,35,65,.07);margin-top:18px}
+.card h2,.view:not(.view-map) h2{font-size:20px;font-weight:800;margin:0 0 12px;display:flex;gap:8px;align-items:center;color:#0F2341}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+.two .card{margin-top:0}
+.meta{font-size:13px;color:#6A7A92;margin:0 0 6px}
+.head{font-size:21px;font-weight:800;margin:0 0 6px;color:#0F2341;line-height:1.3}
+.kop{margin:0 0 6px;font-weight:600}
+.punte{margin:0;padding-left:20px}.punte li{margin:5px 0}.punte li::marker{color:#C9A55C}
+.warncard h2 svg{width:22px;height:22px;fill:#E0A030}
+.warn{background:#FFF7E8;border:1px solid #F1D9A6;border-left:4px solid #E0A030;border-radius:12px;padding:10px 14px;color:#4E3A10}
+.warn li::marker{color:#E0A030}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.tile{background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 1px 2px rgba(15,35,65,.05),0 12px 32px rgba(15,35,65,.07);color:#0F2341;border:0}
+.tile .k{color:#6A7A92;font-size:12px;text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+.tile .big{font-size:36px;font-weight:800;color:#0F2341;font-family:Inter,sans-serif}
+.tile.h .big{color:#E2662F}.tile.r .big{color:#2F7FC8}
+.tile .w{color:#5A6A82;font-size:13px}
+.leg{color:#5A6A82}.note{color:#5A6A82}
+
+/* grafiek blou */
+.fig{background:linear-gradient(180deg,#14305A,#0C1D3A);border-radius:16px;--mut:#B7C4D8;--ink:#F4F1EA;--rule:rgba(255,255,255,.14)}
+.fig>svg{inset:12px 8px 6px 4px!important;width:calc(100% - 12px)!important;height:calc(100% - 18px)!important}
+
+/* reën-tydlyn */
+.tl{margin-top:0}
+.tl .bar button{background:#EEF2F7;color:#0F2341;border:1px solid rgba(15,35,65,.1)}
+.tl .bar button[aria-pressed=true]{background:linear-gradient(135deg,#E9CB86,#B8913F);color:#0A1628;border-color:transparent}
+.tl .scroll{background:#F4E9CF;border:1px solid #D9C08A;border-radius:14px}
+.tlg th.t,.tl .tlg th.t{background:#F4E9CF;color:#2E2716}
+.tl .tlg th{color:#5A4A25}.tl .tlg td.s{color:#4A3F25}.tlg td.s b{color:#1E6FB8}
+.tlg tr.sel th.t{color:#8A6620!important}
+#tlsum{display:none}
+@media(max-width:600px){
+ .tlg thead th:not(.t),.tlg td.h,.tl .blk{display:none}
+ .tlg{width:100%!important;min-width:0!important}
+ .tl .scroll{overflow:visible}
+ .tlg th.t{min-width:0!important;position:static!important;padding:9px 10px!important;vertical-align:top}
+ .tlg td.s{white-space:normal!important;padding:9px 10px 9px 0!important;font-size:15px!important}
+ .tlg tbody tr+tr th,.tlg tbody tr+tr td{border-top:1px solid #E3D3A8}
+}
+
+/* tabel */
+.scroll{border:1px solid rgba(15,35,65,.14);border-radius:14px}
+.grid th.town{background:#F4E9CF!important;border-right:1px solid #D9C08A;color:#2E2716}
+.grid thead th{background:#F4E9CF!important;color:#3D3320}
+.grid tr.sel th.town{color:#8A6620!important}
+.grid td.tot{background:#0F2341;color:#F4F1EA}
+.pick select{font:inherit;font-size:15px;min-height:42px;padding:0 12px;border-radius:10px;border:2px solid #C9A55C;background:#fff;color:#0F2341}
+
+/* maan met sterre */
+.mn{padding:22px 18px 18px;border-radius:24px;color:#ECEFF4;--mut:#C3CAD5;margin-top:0;
+background:
+radial-gradient(1px 1px at 12% 18%,#fff 60%,transparent),radial-gradient(1px 1px at 33% 72%,#fff 60%,transparent),
+radial-gradient(1.5px 1.5px at 58% 12%,#fff 60%,transparent),radial-gradient(1px 1px at 81% 44%,#fff 60%,transparent),
+radial-gradient(1px 1px at 91% 83%,#fff 60%,transparent),radial-gradient(1.5px 1.5px at 22% 91%,#fff 60%,transparent),
+radial-gradient(1px 1px at 47% 38%,rgba(255,255,255,.7) 60%,transparent),radial-gradient(1px 1px at 69% 63%,rgba(255,255,255,.7) 60%,transparent),
+radial-gradient(1px 1px at 6% 55%,rgba(255,255,255,.8) 60%,transparent),radial-gradient(1px 1px at 76% 8%,rgba(255,255,255,.8) 60%,transparent),
+radial-gradient(1px 1px at 38% 5%,#fff 60%,transparent),radial-gradient(1px 1px at 97% 26%,#fff 60%,transparent),
+radial-gradient(ellipse at 30% 20%,#3A3F4B 0%,#1A1D24 55%,#0A0B0F 100%);
+background-size:180px 180px,230px 230px,260px 260px,200px 200px,240px 240px,210px 210px,150px 150px,170px 170px,190px 190px,220px 220px,250px 250px,160px 160px,100% 100%;box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
+.view .mn h2,.mn .mnbig b,.mn .mnday b{color:#FFFFFF}
+.mn .note,.mn .mnbig span,.mn .mnday{color:#C3CAD5}
+.mnev{background:linear-gradient(145deg,#183058,#0F2341)!important;border:1px solid rgba(201,165,92,.25)!important;color:#F4F1EA}
+.mnev span{color:#B9C4D6}.mnev .tt b{color:#fff}
+.mnwrap{grid-template-columns:1fr!important;gap:18px!important}
+.mnbig{flex-direction:column!important;align-items:center!important;text-align:center!important}
+.mnbig canvas{width:170px!important;height:170px!important}
+.mnbig b{font-size:22px!important}
+.mnlist{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+
+/* bronne */
+#src{font-size:15px}.bron{padding-left:18px}.bron li{margin:4px 0}.bron b{color:#0F2341}
+
+/* kaart-oortjie */
+body.mapmode main{max-width:none;padding:0}
+.view-map .map{height:calc(100vh - 118px);height:calc(100dvh - 118px);min-height:480px}
+.det{top:14px}
+
+@media(max-width:860px){.two{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+ .appbar{position:relative}
+ .ab-in{flex-wrap:wrap;gap:10px;padding:10px 12px 12px}
+ .ab-brand img{height:34px}.ab-brand b{font-size:15px}
+ .srch{flex:1 1 100%}
+ .tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;max-width:none;justify-content:space-around;gap:0;padding:6px 2px calc(6px + env(safe-area-inset-bottom));background:rgba(10,22,40,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid rgba(201,165,92,.35)}
+ .tabs button{flex:1;flex-direction:column;gap:3px;padding:6px 0;background:none;border:0;border-radius:12px;font-size:11px;color:#9FB0C8}
+ .tabs button svg{width:22px;height:22px}
+ .tabs button[aria-current=page]{background:none;box-shadow:none;color:#E9CB86}
+ main{padding:14px 12px 30px}
+ .hero{padding:18px 16px 16px;border-radius:24px}
+ .h-place{font-size:26px}
+ .h-main{gap:12px;margin:12px 0 16px;flex-wrap:wrap}
+ .h-main .wi{width:84px;height:84px}
+ .h-temp b{font-size:68px}
+ .h-cond{margin-left:0;text-align:left;flex:1 1 100%}
+ .h-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .card{padding:16px;border-radius:20px}
+ .mnlist{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .view-map .map{height:calc(100vh - 190px);height:calc(100dvh - 190px);min-height:420px}
+}
+@media(min-width:761px){
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;max-width:none;justify-content:center;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(10,22,40,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid rgba(201,165,92,.35)}
+ .ab-in{padding-bottom:14px}
+}
+
+body.mapmode .map,body.mapmode #cv{touch-action:none!important}
+body.mapmode .twohint{display:none!important}
+.view-map .det h2{color:#EBDDBB;font-family:Inter,sans-serif}
+.view-map .det h3{color:#fff}
+
+/* dorp-lys per provinsie */
+.srch{position:relative}
+.pkbtn{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:#F1E4C4;display:grid;place-items:center;cursor:pointer}
+.pkbtn svg{width:22px;height:22px;fill:#0F2341;transition:transform .2s}
+.pkbtn.open svg{transform:rotate(180deg)}
+.pklist{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:80;background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(10,22,40,.35);max-height:min(65vh,520px);overflow-y:auto;overscroll-behavior:contain;padding:0 0 8px}
+.pklist[hidden]{display:none}
+.pkh{position:sticky;top:0;z-index:1;background:#0F2341;color:#E9CB86;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.08em;padding:9px 16px}
+.pkh span{color:#9FB0C8;font-weight:600;margin-left:4px}
+.pki{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;text-align:left;border:0;background:#fff;padding:11px 16px;font:inherit;font-size:16px;color:#0F2341;border-bottom:1px solid #EEF1F5;cursor:pointer}
+.pki small{color:#8794A8;font-size:13px}
+.pki:hover,.pki:focus{background:#F6EEDB}
+.pki.on{background:#F4E9CF;font-weight:700}
+.pk0{padding:16px;margin:0;color:#5A6A82}
+.pkp{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:#fff;padding:14px 16px;font:inherit;font-size:17px;font-weight:700;color:#0F2341;border-bottom:1px solid #EEF1F5;cursor:pointer}
+.pkp span{flex:1}.pkp small{color:#8794A8;font-size:13px;font-weight:500}
+.pkp svg{width:20px;height:20px;fill:#B8913F;flex:none}
+.pkp:hover,.pkp:focus{background:#F6EEDB}
+.pkhb{display:flex;align-items:center;gap:10px;padding:6px 16px 6px 8px}
+.pkb{display:flex;align-items:center;gap:2px;border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:6px 12px 6px 6px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.pkb svg{width:18px;height:18px;fill:currentColor}
+.pkb:hover{background:rgba(255,255,255,.2)}
+
+/* hitte-tydlyn */
+.htsum{margin:0 0 12px;font-size:16px}.htsum b{color:#C2410C}
+.ht .tlg td.s b.hot{color:#C2410C}
+.ht .tlg td.s small{color:#6B5A35;font-size:12px}
+.htg td.h{font-size:11px;font-weight:700;text-align:center}
+.ht .tlg td.s b{color:#C2410C}
+
+/* temperatuur per uur */
+.tcsub{margin:0 0 12px;font-size:15px}.tcsub b.hot{color:#C2410C}.tcsub b.cool{color:#1E6FB8}
+.tcfig{background:linear-gradient(180deg,#14305A,#0C1D3A);border-radius:16px;padding:8px 6px 4px;overflow:hidden}
+.tcfig svg{display:block}
+.tcfig .ax{fill:#B7C4D8;font-size:11px;font-family:Inter,sans-serif}
+.tcfig .ref{fill:#F5B072;font-size:11px;font-weight:700;font-family:Inter,sans-serif}
+.tcfig .v{fill:#E6ECF5;font-size:11px;font-weight:600;font-family:Inter,sans-serif}
+.tcfig .vmx{fill:#FF8A5C;font-size:13px;font-weight:800;font-family:Inter,sans-serif}
+.tcfig .vmn{fill:#7CC8FF;font-size:13px;font-weight:800;font-family:Inter,sans-serif}
+
+/* hitte-tabel: uur-blokkies ook op foon */
+@media(max-width:600px){
+ .ht .scroll{overflow-x:auto!important}
+ .htg{width:auto!important}
+ .htg thead th:not(.t),.htg td.h{display:table-cell!important}
+ .htg th.t{position:sticky!important;left:0;z-index:2;background:#F4E9CF}
+ .htg td.h{min-width:30px}
+}
+@media(min-width:761px){.mnlist .mnev{grid-column:var(--c);grid-row:var(--r)}}
+</style>
+</head>
+<body>
+<header class="appbar">
+ <div class="ab-in">
+  <div class="ab-brand"><img src="logo.png" alt="Nylverspreiders"><div><b>Weervooruitskou vir 2 weke</b><span id="bsub">Laai…</span></div></div>
+  <label class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 6 12l4.2 4.3a1 1 0 0 1-1.4 1.4L15 16.5A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg><span class="sr">Kies dorp</span><input id="pick" role="combobox" aria-expanded="false" aria-controls="pklist" aria-label="Kies of tik 'n dorp" placeholder="Kies of tik 'n dorp (ou of nuwe naam)" autocomplete="off" enterkeyhint="go"><button type="button" class="pkbtn" id="pkbtn" aria-label="Wys die lys van dorpe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.3 8.8a1 1 0 0 1 1.4 0L12 13.1l4.3-4.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 0 1 0-1.4Z"/></svg></button><div class="pklist" id="pklist" role="listbox" hidden></div></label>
+ </div>
+ <nav class="tabs" id="tabs" aria-label="Afdelings"><button type="button" data-v="oorsig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v1a1 1 0 0 1-2 0V4a1 1 0 0 1 1-1Zm0 5a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm-8 3h1a1 1 0 0 1 0 2H4a1 1 0 0 1 0-2Zm15 0h1a1 1 0 0 1 0 2h-1a1 1 0 0 1 0-2ZM12 18a1 1 0 0 1 1 1v1a1 1 0 0 1-2 0v-1a1 1 0 0 1 1-1ZM5.6 5.6a1 1 0 0 1 1.4 0l.7.7a1 1 0 1 1-1.4 1.4l-.7-.7a1 1 0 0 1 0-1.4Zm10.7 10.7a1 1 0 0 1 1.4 0l.7.7a1 1 0 0 1-1.4 1.4l-.7-.7a1 1 0 0 1 0-1.4Zm2.1-10.7a1 1 0 0 1 0 1.4l-.7.7a1 1 0 1 1-1.4-1.4l.7-.7a1 1 0 0 1 1.4 0ZM7.7 16.3a1 1 0 0 1 0 1.4l-.7.7a1 1 0 1 1-1.4-1.4l.7-.7a1 1 0 0 1 1.4 0Z"/></svg><span>Oorsig</span></button><button type="button" data-v="reen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 4a1 1 0 0 0-1 1v5c0 .3.1.5.3.7l3.5 3.5a1 1 0 0 0 1.4-1.4L13 11.6V7a1 1 0 0 0-1-1Z"/></svg><span>Vandag</span></button><button type="button" data-v="kaart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5 15 6l5.4-2.2A1 1 0 0 1 22 4.7V18a1 1 0 0 1-.6.9L15 21.5 9 19l-5.4 2.2A1 1 0 0 1 2 20.3V7a1 1 0 0 1 .6-.9L9 3.5Zm1 2.3v11.6l4 1.7V7.5l-4-1.7Z"/></svg><span>Kaart</span></button><button type="button" data-v="tabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm1 5v4h5V9H5Zm7 0v4h7V9h-7Zm-7 6v3h5v-3H5Zm7 0v3h7v-3h-7Z"/></svg><span>Tabel</span></button><button type="button" data-v="maan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 2.6a1 1 0 0 1 .3 1.2 7.5 7.5 0 0 0 9.4 9.4 1 1 0 0 1 1.3 1.3A10.5 10.5 0 1 1 13.3 2.3a1 1 0 0 1 1.2.3Z" transform="scale(.9) translate(-1 1)"/></svg><span>Maan</span></button><button type="button" data-v="bronne"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 8.5a1 1 0 0 0-1 1V17a1 1 0 0 0 2 0v-5.5a1 1 0 0 0-1-1Zm0-4a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Z"/></svg><span>Bronne</span></button></nav>
+</header>
+<main>
+<p id="err">Kon nie die weerdata laai nie. Probeer later weer.</p>
+<section class="view on" id="v-oorsig" aria-label="Oorsig">
+ <div class="hero" id="hero"></div>
+ <div class="sec-h"><h2>14 dae</h2><span>Tik op 'n dag</span></div>
+ <div class="strip" id="strip" role="group" aria-label="Kies dag"></div>
+ <div class="two">
+  <div class="card"><h2>Die vooruitskou kortliks</h2><p class="meta" id="meta"></p><p class="head" id="headline"></p><p id="kop" class="kop"></p><ul id="punte" class="punte"></ul></div>
+  <div class="card warncard"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.4 0 .8.2 1 .6l9 16a1.2 1.2 0 0 1-1 1.7H3a1.2 1.2 0 0 1-1-1.7l9-16c.2-.4.6-.6 1-.6Zm0 6a1 1 0 0 0-1 1v4a1 1 0 0 0 2 0v-4a1 1 0 0 0-1-1Zm0 7a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"/></svg>Wees bedag op</h2><div class="warn"><ul id="warn"></ul></div></div>
+ </div>
+ <div class="tiles" id="tiles"></div>
+ <div class="card">
+ <h2 id="chartT">My gebied, dag vir dag</h2>
+ <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Grafiek van maks, min en reënkans"></svg></div>
+ <div class="leg"><span><i style="background:var(--red)"></i>Maks °C</span><span><i style="background:#8fd0ff"></i>Min °C</span><span><i style="background:var(--or);height:10px"></i>Reënkans %</span><span>Ligter blou agtergrond = week 2, minder seker</span></div>
+
+ </div>
+</section>
+<section class="view" id="v-reen" aria-label="Vandag">
+ <div class="card">
+ <div class="tl" id="tl"><h2>Reën-tydlyn: hoe laat gaan dit reën?</h2><div class="bar" id="tlbar"></div><p class="tlsum" id="tlsum"></p><div class="scroll" style="max-height:none"><table class="tlg" id="tlg"></table></div><p class="note"><span class="blk">Elke blokkie is een uur; hoe blouer, hoe meer reën (mm in die uur). </span>Bron: gemiddeld van yr.no, easeweather en meteoblue/WeatherBug vir jou 20 dorpe. Vandag begin by die uur van die laaste opdatering.</p></div>
+ </div>
+ <div class="card" id="tccard"><h2 id="tcT">Temperatuur per uur</h2><p class="tcsub" id="tcsub"></p><div class="tcfig" id="tcfig"></div></div>
+ <div class="card" id="htcard"><div class="tl ht"><h2>Hitte-tydlyn: hoe warm word dit?</h2><p class="htsum" id="htsum"></p><div class="scroll" style="max-height:none"><table class="tlg htg" id="htg"></table></div><p class="note"><span class="blk">Elke blokkie is die temperatuur in daardie uur; hoe rooier, hoe warmer. </span>Bron: gemiddeld van yr.no, easeweather en meteoblue/WeatherBug. Kies Vandag of Môre bo by die reën-tydlyn.</p></div>
+
+ </div>
+</section>
+<section class="view view-map" id="v-kaart" aria-label="Kaart">
+<section class="map" id="map" aria-label="Weerkaart"><div class="osmattr"><span id="osmA">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span></div>
+ <canvas id="cv" tabindex="0" aria-label="Kaart: sleep om te skuif, rol of knyp om in te zoem, tik op 'n plek"></canvas>
+ <button class="lbtn glass" id="lbtn" type="button" aria-label="Kies wat die kaart wys" aria-expanded="false" aria-controls="layers"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+ <div class="layers glass" id="layers" role="group" aria-label="Kaartlaag"></div>
+ <div class="legend glass" id="legend"></div>
+ <div class="twohint glass" id="twohint">Twee vingers: skuif en zoem · Een vinger: blaai af</div>
+ <div class="det glass" id="det" role="dialog" aria-label="Plek se vooruitskou"></div>
+ <div class="hrs glass" id="hrs"><span>Uur</span><input type="range" id="hr" min="0" max="23" step="1" aria-label="Kies uur"><b id="hrl"></b><span id="hrn" style="color:var(--mut)">pyltjie wys waarheen die wind waai</span></div>
+ <div class="time glass"><button class="play" id="play" type="button" aria-label="Speel dae af">▶</button><div class="days" id="days" role="group" aria-label="Kies dag"></div></div>
+</section>
+</section>
+<section class="view" id="v-tabel" aria-label="Tabel">
+ <div class="card">
+ <h2>Dag vir dag</h2>
+ <label class="pick" id="gselw">Wys: <select id="gsel" aria-label="Kies groep"><option value="my">My 20 dorpe</option><option value="lim">Res van Limpopo</option><option value="sa">Groot stede in Suid-Afrika</option><option value="all">Alle plekke</option></select></label>
+ <div class="scale">Reënkans:<span style="background:#143A63;border:1px solid var(--rule)"></span>0%<span style="background:#1f5f8a"></span>50%<span style="background:#2f86d8"></span>100%</div>
+ <div class="scroll"><table class="grid" id="grid"></table></div>
+ <p class="note">Elke sel: maks/min °C · reënkans · mm. Elke syfer is die gemiddeld van ten minste 3 weerbronne (meteoblue, yr.no, AccuWeather, easeweather en WeatherBug), waar hulle 'n syfer gee. yr.no se min vir dag 1 word nie gebruik nie. Leë mm beteken geen syfer nie, nie geen reën nie. Week 2 (ligter) is minder seker.</p>
+
+ </div>
+</section>
+<section class="view" id="v-maan" aria-label="Maan">
+ <div class="mn" id="mn" style="margin-top:0"><h2>Maansiklus</h2><div class="mnwrap"><div class="mnbig" id="mnbig"></div><div><div class="mnlist" id="mnlist"></div></div></div><div class="mnstrip" id="mnstrip"></div><p class="note">Maanfases word in die app bereken vir Suid-Afrikaanse tyd (omtrent 15 minute akkuraat) en gewys soos die maan in die suidelike halfrond lyk. Volmaan is goud omraam.</p></div>
+
+</section>
+<section class="view" id="v-bronne" aria-label="Bronne">
+ <div class="card" id="src"></div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const DAG=['So','Ma','Di','Wo','Do','Vr','Sa'];
+const OLD={'Bela-Bela':'Warmbad','Modimolle':'Nylstroom','Polokwane':'Pietersburg','Musina':'Messina','Modjadjiskloof':'Duiwelskloof','Morebeng':'Soekmekaar','Senwabarwana':'Bochum','Mookgophong':'Naboomspruit','Lephalale':'Ellisras','Makhado':'Louis Trichardt','Mokopane':'Potgietersrus','Mbombela':'Nelspruit','eMalahleni':'Witbank','Mahikeng':'Mafikeng','Gqeberha':'Port Elizabeth','Kariega (Uitenhage)':'Uitenhage','Makhanda (Grahamstad)':'Grahamstad','Komani (Queenstown)':'Queenstown',"Qonce (King William's Town)":"King William's Town",'KwaDukuza':'Stanger','Phuthaditjhaba':'Witsieshoek','Mthatha':'Umtata','Mashishing':'Lydenburg','eMkhondo':'Piet Retief'};
+const NEWN={'Warmbad':'Bela-Bela','Nylstroom':'Modimolle','Pietersburg':'Polokwane','Messina':'Musina','Duiwelskloof':'Modjadjiskloof','Soekmekaar':'Morebeng','Bochum':'Senwabarwana','Naboomspruit':'Mookgophong','Ellisras':'Lephalale','Louis Trichardt':'Makhado','Potgietersrus':'Mokopane','Nelspruit':'Mbombela','Witbank':'eMalahleni','Mafikeng':'Mahikeng','Port Elizabeth':'Gqeberha','Uitenhage':'Kariega','Grahamstad':'Makhanda','Queenstown':'Komani',"King William's Town":'Qonce','Stanger':'KwaDukuza','Witsieshoek':'Phuthaditjhaba','Umtata':'Mthatha','Lydenburg':'Mashishing','Piet Retief':'eMkhondo','Dendron':'Mogwadi','Warmbaths':'Bela-Bela'};
+function oldNames(J){J.dorpe.forEach(t=>{const o=OLD[t.name];if(o){t.name=o}const n=NEWN[t.name];if(n&&n!==t.name)t.alias=n});return J}
+const findT=q=>{q=(q||'').trim().toLowerCase();return D.dorpe.find(t=>t.name.toLowerCase()===q)||D.dorpe.find(t=>(t.alias||'').toLowerCase()===q)};
+
+const MAAND=['Januarie','Februarie','Maart','April','Mei','Junie','Julie','Augustus','September','Oktober','November','Desember'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const kort=s=>{const d=pd(s);return DAG[d.getDay()]+' '+d.getDate()};
+const lang=s=>{const d=pd(s);return d.getDate()+' '+MAAND[d.getMonth()]};
+const num=v=>typeof v==='number'&&isFinite(v);
+const avg=a=>{a=a.filter(num);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
+const rnd=v=>num(v)?Math.round(v):'–';
+const fmm=v=>num(v)?(v>0&&v<1?v.toFixed(1):String(Math.round(v*10)/10)):'';
+let D=null,day=0,layer='max',sel='my',gsel='my',timer=null,hr=null;
+const CMP={N:0,NNE:22.5,NE:45,ENE:67.5,E:90,ESE:112.5,SE:135,SSE:157.5,S:180,SSW:202.5,SW:225,WSW:247.5,W:270,WNW:292.5,NW:315,NNW:337.5};
+const AFD=d=>String(d||'').replace(/E/g,'O');
+const uurOf=(t,di)=>{const dt=D.dorpe[0].days[di]?.date;return (t.uur||[]).find(u=>u.date===dt)};
+const hourRec=(t,di,h)=>{const u=uurOf(t,di);if(!u||!u.hours.length)return null;let b=null;u.hours.forEach(x=>{if(!b||Math.abs(x.h-h)<Math.abs(b.h-h))b=x});return b};
+const sprayTxt=x=>!x||!num(x.ws)?['','']:(num(x.mm)&&x.mm>0)?['Reën','bad']:x.ws<1?['Te stil','meh']:x.ws<=4?['Goed','ok']:['Te veel wind','bad'];
+try{layer=localStorage.getItem('melior-weer-laag')||'max';sel=localStorage.getItem('melior-weer-dorp2')||'my'}catch(e){}
+
+/* geography labels (approximate coordinates) */
+const CONT=[['Afrika',4,20],['Europa',52,15],['Asië',45,90],['Noord-Amerika',45,-100],['Suid-Amerika',-14,-60],['Australië',-25,134],['Antarktika',-80,20],['Atlantiese Oseaan',-5,-25],['Indiese Oseaan',-22,75],['Stille Oseaan',5,-150]];
+const CITY=[['Gaborone',-24.654,25.908],['Harare',-17.829,31.053],['Maputo',-25.966,32.573],['Windhoek',-22.560,17.083],['Maseru',-29.310,27.478],['Mbabane',-26.305,31.137],['Lusaka',-15.387,28.323],['Lilongwe',-13.963,33.774],['Bulawayo',-20.150,28.583],['Francistown',-21.170,27.508],['Nairobi',-1.286,36.817],['Luanda',-8.839,13.289],['Kinshasa',-4.441,15.266],['Lagos',6.524,3.379],['Kaïro',30.044,31.236],['Addis Abeba',9.030,38.740],['Dar es Salaam',-6.792,39.208],['Antananarivo',-18.879,47.507],['Accra',5.604,-0.187],['Dakar',14.716,-17.467],['Casablanca',33.573,-7.589],['Londen',51.507,-0.128],['Parys',48.857,2.352],['Amsterdam',52.370,4.895],['Berlyn',52.520,13.405],['Madrid',40.417,-3.704],['Rome',41.903,12.496],['Moskou',55.756,37.617],['Istanboel',41.008,28.978],['Dubai',25.205,55.271],['Riyad',24.713,46.675],['Mumbai',19.076,72.878],['Delhi',28.614,77.209],['Beijing',39.904,116.407],['Sjanghai',31.230,121.474],['Tokio',35.676,139.650],['Singapoer',1.352,103.820],['Jakarta',-6.208,106.846],['Sydney',-33.869,151.209],['Perth',-31.951,115.861],['Auckland',-36.848,174.763],['New York',40.713,-74.006],['Los Angeles',34.052,-118.244],['Toronto',43.653,-79.383],['Mexikostad',19.433,-99.133],['Bogotá',4.711,-74.072],['Lima',-12.046,-77.043],['São Paulo',-23.551,-46.633],['Buenos Aires',-34.604,-58.382],['Santiago',-33.449,-70.669]];
+const AFN={'South Africa':'Suid-Afrika','Mozambique':'Mosambiek','Namibia':'Namibië','Swaziland':'Eswatini','eSwatini':'Eswatini','Zambia':'Zambië','Madagascar':'Madagaskar','Tanzania':'Tanzanië','United Republic of Tanzania':'Tanzanië','Kenya':'Kenia','Democratic Republic of the Congo':'DR Kongo','Dem. Rep. Congo':'DR Kongo','United States of America':'VSA','United States':'VSA','United Kingdom':'Verenigde Koninkryk','Germany':'Duitsland','France':'Frankryk','Netherlands':'Nederland','Australia':'Australië','China':'Sjina','India':'Indië','Russia':'Rusland','Brazil':'Brasilië','Canada':'Kanada','Egypt':'Egipte','Ethiopia':'Ethiopië','Nigeria':'Nigerië','Spain':'Spanje','Italy':'Italië','Algeria':'Algerië','Libya':'Libië','Sudan':'Soedan','Saudi Arabia':'Saoedi-Arabië','Argentina':'Argentinië','Mexico':'Meksiko','Indonesia':'Indonesië','Greenland':'Groenland','Antarctica':'Antarktika'};
+const VIEWS={my:[[27.0,-25.3],[29.8,-22.8]],lim:[[26.9,-25.4],[31.6,-22.1]],sa:[[16.3,-35.0],[33.0,-22.0]],af:[[-20,-37],[53,38]],w:[[-170,-58],[180,75]]};
+
+const LAY={
+ max:{n:'Maks temperatuur',u:'°',c:'#f46d43',k:'max',s:[[10,'#5b3fd8'],[16,'#3a6fd8'],[21,'#3fb6c9'],[25,'#7ed37a'],[29,'#f2e15b'],[33,'#f7a046'],[37,'#e8513a'],[41,'#a3214f']]},
+ min:{n:'Min temperatuur',u:'°',c:'#3fb6c9',k:'min',s:[[2,'#7b3fd8'],[7,'#5b3fd8'],[11,'#3a6fd8'],[15,'#3fb6c9'],[19,'#7ed37a'],[23,'#f2e15b'],[27,'#f7a046']]},
+ pop:{n:'Reënkans',u:'%',c:'#4fa3e8',k:'pop',s:[[0,'#1B4A78'],[20,'#23507c'],[40,'#2f86c5'],[60,'#4fc3e8'],[80,'#8f6cf0'],[100,'#d14fd9']]},
+ mm:{n:'Reën (mm)',u:' mm',c:'#5be38a',k:'mm',s:[[0,'#1B4A78'],[1,'#2a5f95'],[3,'#2f9fd5'],[6,'#4fd1c5'],[10,'#7ee36a'],[15,'#f2e15b'],[25,'#f08a3b']]},
+ wind:{n:'Wind (m/s)',u:' m/s',c:'#c9d6e4',k:'wind',s:[[0,'#1B4A78'],[2,'#2a5f95'],[4,'#3fb6c9'],[6,'#7ed37a'],[9,'#f2e15b'],[13,'#f08a3b']]}
+};
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const ramp=(s,v)=>{if(v<=s[0][0])return hex(s[0][1]);for(let i=1;i<s.length;i++)if(v<=s[i][0]){const f=(v-s[i-1][0])/(s[i][0]-s[i-1][0]),a=hex(s[i-1][1]),b=hex(s[i][1]);return a.map((x,j)=>x+(b[j]-x)*f)}return hex(s[s.length-1][1])};
+
+/* tiny topojson decoder */
+function topoFeatures(topo,key){
+ const tf=topo.transform,arcs=topo.arcs.map(a=>{let x=0,y=0;return a.map(p=>{if(tf){x+=p[0];y+=p[1];return[x*tf.scale[0]+tf.translate[0],y*tf.scale[1]+tf.translate[1]]}return p.slice(0,2)})});
+ const arc=i=>i<0?arcs[~i].slice().reverse():arcs[i];
+ const ring=r=>{const o=[];r.forEach((i,k)=>{const a=arc(i);o.push(...(k?a.slice(1):a))});return o};
+ const obj=topo.objects[key]||Object.values(topo.objects)[0];
+ return obj.geometries.map(g=>({type:'Feature',id:g.id,properties:g.properties||{},geometry:g.type==='Polygon'?{type:'Polygon',coordinates:g.arcs.map(ring)}:g.type==='MultiPolygon'?{type:'MultiPolygon',coordinates:g.arcs.map(p=>p.map(ring))}:null})).filter(f=>f.geometry);
+}
+let WORLD=null;
+function loadWorld(){
+ const viaScript=()=>new Promise(res=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/datamaps/0.5.9/datamaps.world.min.js';
+  s.onload=()=>{try{const t=window.Datamap&&window.Datamap.prototype.worldTopo;if(t)return res(topoFeatures(t,'world'))}catch(e){}res(null)};s.onerror=()=>res(null);document.head.appendChild(s);setTimeout(()=>res(null),15000)});
+ const viaEsm=()=>import('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json/+esm').then(m=>topoFeatures(m.default||m,'countries')).catch(()=>null);
+ return viaEsm().then(f=>f||viaScript());
+}
+
+/* map engine */
+const mapEl=document.getElementById('map'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const fieldCv=document.createElement('canvas'),fctx=fieldCv.getContext('2d');
+const proj=d3.geoMercator().scale(1).translate([0,0]);
+let W=0,H=0,DPR=1,T=d3.zoomIdentity,land=null,countries=[],hits=[],town=null,place=null;
+const pj=(lon,lat)=>{const p=proj([lon,lat]);return[T.x+p[0]*T.k,T.y+p[1]*T.k]};
+const inv=(x,y)=>proj.invert([(x-T.x)/T.k,(y-T.y)/T.k]);
+/* OpenStreetMap-teëls (dieselfde agtergrond as die SAWS-kaart) */
+const OSMOK=/github\.io$|nylverspreiders\.co\.za$/.test(location.hostname);const TILES=new Map();let tilesOK=0;if(!OSMOK)document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('osmA');if(e)e.textContent='Kaart © Esri'});
+function tileImg(z,x,y){const k=z+'/'+x+'/'+y;let im=TILES.get(k);if(!im){im=new Image();im.crossOrigin='anonymous';im.onload=()=>{im.ok=1;tilesOK++;req()};im.onerror=()=>{im.bad=1};im.src=OSMOK?'https://tile.openstreetmap.org/'+k+'.png':'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/'+z+'/'+y+'/'+x;TILES.set(k,im);if(TILES.size>600){const f=TILES.keys().next().value;TILES.delete(f)}}return im}
+function drawTiles(){const PI2=2*Math.PI;let z=Math.round(Math.log2(T.k*PI2/256));z=Math.max(2,Math.min(16,z));const n=2**z,s=T.k*PI2/n;
+ const x0=Math.floor((-T.x/T.k+Math.PI)/PI2*n),x1=Math.floor(((W-T.x)/T.k+Math.PI)/PI2*n),y0=Math.max(0,Math.floor((-T.y/T.k+Math.PI)/PI2*n)),y1=Math.min(n-1,Math.floor(((H-T.y)/T.k+Math.PI)/PI2*n));
+ if((x1-x0+1)*(y1-y0+1)>140)return false;let any=false;
+ for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){const wx=((tx%n)+n)%n,X=T.x+T.k*(-Math.PI+tx*PI2/n),Y=T.y+T.k*(-Math.PI+ty*PI2/n);const im=tileImg(z,wx,ty);
+  if(im.ok){ctx.drawImage(im,X,Y,s+.5,s+.5);any=true}else if(z>2){const pz=z-1,pim=TILES.get(pz+'/'+(wx>>1)+'/'+(ty>>1));if(pim&&pim.ok){ctx.drawImage(pim,(wx&1)*128,(ty&1)*128,128,128,X,Y,s+.5,s+.5);any=true}}}
+ return any}
+let saP=null,hullC=null;
+function hullP(){if(hullC||!D)return hullC;const pts=D.dorpe.map(t=>proj([t.lon,t.lat]));const h=d3.polygonHull(pts);if(!h)return null;const cx=d3.mean(h,p=>p[0]),cy=d3.mean(h,p=>p[1]);const p=new Path2D();h.forEach((q,i)=>{const x=cx+(q[0]-cx)*1.04,y=cy+(q[1]-cy)*1.04;i?p.lineTo(x,y):p.moveTo(x,y)});p.closePath();hullC=p;return p}
+function buildPaths(){const gp=d3.geoPath(proj);
+ countries=WORLD.map(f=>({f,name:AFN[f.properties.name]||f.properties.name||'',p:new Path2D(gp(f)||''),c:d3.geoCentroid(f),a:d3.geoArea(f)}));
+ {const sa=countries.find(c=>c.name==='Suid-Afrika');saP=sa?sa.p:null}land=new Path2D();countries.forEach(c=>land.addPath(c.p))}
+const zoom=d3.zoom().scaleExtent([40,600000]).filter(e=>e.type.startsWith('touch')?e.touches&&(e.touches.length>=2||document.body.classList.contains('mapmode')):(!e.ctrlKey||e.type==='wheel')&&!e.button).touchable(true).on('zoom',e=>{T=e.transform;req()});
+const pad=()=>W<760?{t:110,b:150,l:20,r:20}:{t:90,b:110,l:40,r:250};
+function fit(v,dur){const[[a,b],[c,d]]=VIEWS[v]||v,p0=proj([a,d]),p1=proj([c,b]),P=pad();
+ const k=Math.min((W-P.l-P.r)/(p1[0]-p0[0]),(H-P.t-P.b)/(p1[1]-p0[1])),x=P.l+(W-P.l-P.r)/2-k*(p0[0]+p1[0])/2,y=P.t+(H-P.t-P.b)/2-k*(p0[1]+p1[1])/2;
+ const t=d3.zoomIdentity.translate(x,y).scale(k),s=d3.select(cv);(dur?s.transition().duration(dur):s).call(zoom.transform,t)}
+let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})};
+function size(){DPR=Math.min(2,window.devicePixelRatio||1);W=mapEl.clientWidth;H=mapEl.clientHeight;cv.width=W*DPR;cv.height=H*DPR;req()}
+const G=()=>W<760?6:7;
+function drawField(){
+ const L=LAY[layer],pts=D.dorpe.map(t=>{const r=layer==='wind'?hourRec(t,day,hr??12):null;return{t,v:r?r.ws:t.days[day]?.[L.k]}}).filter(o=>num(o.v)).map(o=>{const[x,y]=pj(o.t.lon,o.t.lat);return{x,y,v:o.v}});if(!pts.length)return null;
+ const g=G(),w=Math.ceil(W/g),h=Math.ceil(H/g);fieldCv.width=w;fieldCv.height=h;const img=fctx.createImageData(w,h);
+ const kpx=T.k*Math.PI/180,near=Math.max(0.9*kpx,26),far=Math.max(2.2*kpx,70),r0=(0.12*kpx)**2;
+ const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=Math.min(...xs)-far,x1=Math.max(...xs)+far,y0=Math.min(...ys)-far,y1=Math.max(...ys)+far;
+ for(let j=Math.max(0,Math.floor(y0/g));j<Math.min(h,Math.ceil(y1/g));j++)for(let i=Math.max(0,Math.floor(x0/g));i<Math.min(w,Math.ceil(x1/g));i++){
+  const px=i*g,py=j*g;let sw=0,sv=0,dmin=1e18;
+  for(const p of pts){const d=(p.x-px)**2+(p.y-py)**2;if(d<dmin)dmin=d;const wt=1/((d+r0)**2);sw+=wt;sv+=wt*p.v}
+  const dm=Math.sqrt(dmin);if(dm>far)continue;const a=dm<near?1:1-(dm-near)/(far-near),c=ramp(L.s,sv/sw),o=(j*w+i)*4;
+  img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2];img.data[o+3]=Math.round((tilesOK?140:200)*a)}
+ fctx.putImageData(img,0,0);return fieldCv}
+const inView=(x,y,m)=>x>-m&&x<W+m&&y>-m&&y<H+m;
+function render(){if(!W||!H)return;
+ ctx.setTransform(DPR,0,0,DPR,0,0);{ctx.fillStyle='#AAD3DF';ctx.fillRect(0,0,W,H)}const TL=drawTiles();
+ const st=T.k>20000?1:T.k>3000?5:15,[lo0,la1]=inv(0,0),[lo1,la0]=inv(W,H);
+ ctx.strokeStyle=TL?'rgba(0,0,0,0)':'rgba(60,110,170,.3)';ctx.lineWidth=1;ctx.beginPath();
+ for(let lo=Math.ceil(lo0/st)*st;lo<=lo1;lo+=st){const x=pj(lo,0)[0];ctx.moveTo(x,0);ctx.lineTo(x,H)}
+ for(let la=Math.ceil(Math.max(la0,-85)/st)*st;la<=Math.min(la1,85);la+=st){const y=pj(0,la)[1];ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke();
+ const toMap=()=>ctx.setTransform(DPR*T.k,0,0,DPR*T.k,DPR*T.x,DPR*T.y);
+ if(land&&!TL){ctx.save();toMap();ctx.fillStyle='#143A63';ctx.fill(land);ctx.restore()}
+ const fc=D&&drawField();
+ if(fc){ctx.save();if(land){toMap();ctx.clip(land);ctx.setTransform(DPR,0,0,DPR,0,0)}ctx.imageSmoothingEnabled=true;ctx.drawImage(fc,0,0,fc.width*G(),fc.height*G());ctx.restore()}
+ if(land){ctx.save();toMap();ctx.lineWidth=1.2/T.k;ctx.strokeStyle=TL?'rgba(90,70,110,.55)':'rgba(169,193,218,.7)';countries.forEach(c=>ctx.stroke(c.p));ctx.restore()}
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+ const boxes=[],free=(x,y,w,h)=>{for(const b of boxes)if(x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1])return false;boxes.push([x,y,w,h]);return true};
+ const label=(txt,x,y,font,fill)=>{if(!inView(x,y,40))return false;ctx.font=font;const w=ctx.measureText(txt).width;if(!free(x-w/2-2,y-11,w+4,14))return false;ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle='rgba(6,21,40,.9)';ctx.strokeText(txt,x-w/2,y);ctx.fillStyle=fill;ctx.fillText(txt,x-w/2,y);return true};
+ hits=[];
+ if(D){const L=LAY[layer],rank={my:0,lim:1,sa:2},ord=D.dorpe.map((t,i)=>({t,i})).sort((a,b)=>(a.i===town?-1:b.i===town?1:0)||(rank[a.t.grp]??3)-(rank[b.t.grp]??3));
+  ord.forEach(({t,i})=>{const[x,y]=pj(t.lon,t.lat);if(!inView(x,y,30))return;hits.push({x,y,i});
+   const hrr=layer==='wind'?hourRec(t,day,hr??12):null,v=hrr?hrr.ws:t.days[day]?.[L.k],lab=hrr?AFD(hrr.dir)+' '+hrr.ws+' m/s':layer==='wind'&&t.days[day]?.wdir&&num(v)?AFD(t.days[day].wdir)+' '+v+' m/s':num(v)?(layer==='mm'?fmm(v):Math.round(v))+L.u:'–';
+   if(layer==='wind'){const r=hourRec(t,day,hr??12)||(t.days[day]?.wdir?{dir:t.days[day].wdir,ws:t.days[day].wind||3}:null);if(r&&CMP[r.dir]!=null){const to=(CMP[r.dir]+180)*Math.PI/180,L2=10+Math.min(r.ws,12)*1.6,dx=Math.sin(to),dy=-Math.cos(to);ctx.save();ctx.strokeStyle='#C9A55C';ctx.fillStyle='#C9A55C';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-dx*L2/2,y-dy*L2/2);ctx.lineTo(x+dx*L2/2,y+dy*L2/2);ctx.stroke();const hx=x+dx*L2/2,hy=y+dy*L2/2;ctx.beginPath();ctx.moveTo(hx+dx*6,hy+dy*6);ctx.lineTo(hx-dy*5,hy+dx*5);ctx.lineTo(hx+dy*5,hy-dx*5);ctx.closePath();ctx.fill();ctx.restore()}}
+   if(t.grp==='za'&&T.k<2200&&i!==town){ctx.beginPath();ctx.arc(x,y,2.5,0,7);ctx.fillStyle='rgba(255,255,255,.75)';ctx.fill();return}
+   ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fillStyle=i===town?'#C9A55C':'#fff';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#0F2C4C';ctx.stroke();
+   if(T.k<120&&i!==town)return;
+   ctx.font='600 12px Barlow,sans-serif';const tw=Math.max(30,ctx.measureText(lab).width+14);
+   if(free(x-tw/2,y-30,tw,20)){ctx.beginPath();ctx.roundRect(x-tw/2,y-30,tw,20,10);ctx.fillStyle=i===town?'#C9A55C':'#1B4A78';ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='#2A5A8A';ctx.stroke();ctx.fillStyle='#fff';ctx.fillText(lab,x-ctx.measureText(lab).width/2,y-16);
+    if(T.k>1500||i===town)label(t.name,x,y+17,'500 12px Barlow,sans-serif','#FFFFFF')}})}
+ if(T.k>250)CITY.forEach(c=>{const[x,y]=pj(c[2],c[1]);if(!inView(x,y,0))return;if(label(c[0],x+0,y-7,'500 12px Barlow,sans-serif','#A9C1DA')){ctx.beginPath();ctx.arc(x,y,2.5,0,7);ctx.fillStyle='#A9C1DA';ctx.fill();hits.push({x,y,city:c})}});
+ const cmin=T.k<300?.01:T.k<1200?.001:.00003;
+ countries.filter(c=>c.a>cmin&&c.name).sort((a,b)=>b.a-a.a).forEach(c=>{const[x,y]=pj(c.c[0],c.c[1]);label(c.name.toUpperCase(),x,y,'600 '+(T.k>1500?15:12)+'px "Barlow Semi Condensed",sans-serif','rgba(255,255,255,.78)')});
+ if(T.k<600)CONT.forEach(c=>{const o=c[0].includes('Oseaan'),[x,y]=pj(c[2],c[1]);label(c[0],x,y,(o?'italic 500 15px':'700 20px')+' "Barlow Semi Condensed",sans-serif',o?'rgba(169,193,218,.7)':'rgba(255,255,255,.9)')});
+ if(place){const[x,y]=pj(place.lon,place.lat);ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.strokeStyle='#C9A55C';ctx.lineWidth=3;ctx.stroke()}
+ legend()}
+function legend(){if(!D)return;const L=LAY[layer],s=L.s,lo=s[0][0],hi=s[s.length-1][0];
+ document.getElementById('legend').innerHTML=`<div>${esc(L.n)} · ${esc(kort(D.dorpe[0].days[day].date))}</div><div class="bar" style="background:linear-gradient(90deg,${s.map(x=>`${x[1]} ${(x[0]-lo)/(hi-lo)*100}%`).join(',')})"></div><div class="ticks">${s.filter((x,i)=>i%2==0||i==s.length-1).map(x=>`<span>${x[0]}${esc(L.u.trim())}</span>`).join('')}</div>`}
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+function nearest(lat,lon){let b=null;D.dorpe.forEach((t,i)=>{const d=km(lat,lon,t.lat,t.lon);if(!b||d<b.d)b={i,d}});return b}
+const closeDet=()=>{town=null;place=null;document.getElementById('det').classList.remove('on');req()};
+cv.addEventListener('click',e=>{if(!D)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ let h=null,bd=20*20;hits.forEach(o=>{const d=(o.x-x)**2+(o.y-y)**2;if(d<bd){bd=d;h=o}});
+ 
+ if(h&&h.i!=null){openTown(h.i);return}
+ if(h&&h.city)place={name:h.city[0],lat:h.city[1],lon:h.city[2]};
+ else{const[lon,lat]=inv(x,y),c=countries.find(c=>d3.geoContains(c.f,[lon,lat]));place={name:c?c.name:(lat<-60?'Antarktika':'See / oseaan'),lat,lon,pt:true}}
+ town=null;showPlace();req()});
+function openTown(i){town=i;place=null;detail();req()}
+function showPlace(){const el=document.getElementById('det'),n=nearest(place.lat,place.lon),t=D.dorpe[n.i];
+ el.innerHTML=`<button class="x" type="button" aria-label="Maak toe">×</button><h2>${esc(place.name)}</h2><p class="src">${place.pt?'Gekose punt':'Plek'}: ${Math.abs(place.lat).toFixed(2)}°${place.lat<0?'S':'N'}, ${Math.abs(place.lon).toFixed(2)}°${place.lon<0?'W':'O'}</p><p style="margin:8px 0 0">Hierdie plek het nog nie sy eie 14-dae vooruitskou in die app nie. Naaste weerpunt: <b>${esc(t.name)}</b>, ${Math.round(n.d)} km weg.</p>${n.d<100?'':'<p class="src">Dit is ver; die weer daar kan heel anders wees.</p>'}<button class="go" type="button" data-i="${n.i}">Wys ${esc(t.name)} se 14 dae</button>`;
+ el.classList.add('on')}
+function detail(){
+ const el=document.getElementById('det');if(town==null){el.classList.remove('on');return}
+ const t=D.dorpe[town],ds=t.days,cd=ds[day],tot=ds.reduce((a,d)=>a+(num(d.mm)?d.mm:0),0),mmN=ds.filter(d=>num(d.mm)).length;
+ const pickBy=(k,f)=>ds.reduce((a,d)=>num(d[k])&&(!a||f(d[k],a[k]))?d:a,null),hot=pickBy('max',(x,y)=>x>y),cold=pickBy('min',(x,y)=>x<y),wet=pickBy('pop',(x,y)=>x>y);
+ const dry=ds.filter(d=>num(d.pop)&&d.pop<=15).length,hasD=ds.some(d=>d.wdir),hasW=ds.some(d=>num(d.wind)),hasS=ds.some(d=>num(d.sun)),hasP=ds.some(d=>num(d.pred));
+ el.innerHTML=`<button class="x" type="button" aria-label="Maak toe">×</button><h2>${esc(t.name)}</h2>${t.alias?`<p class="src" style="margin-top:2px">Nuwe naam: ${esc(t.alias)}</p>`:''}<p class="src">${Math.abs(t.lat).toFixed(2)}°S, ${t.lon.toFixed(2)}°O · ${t.grp==='my'?'my gebied':t.grp==='lim'?'Limpopo':t.prov?esc(t.prov):'Suid-Afrika'}</p>
+ <div class="sum"><div>${esc(kort(cd.date))}<b>${rnd(cd.max)}° / ${rnd(cd.min)}°</b>maks / min</div><div>Reënkans<b>${num(cd.pop)?cd.pop+'%':'–'}</b>${num(cd.mm)?fmm(cd.mm)+' mm':'geen mm-syfer'}</div><div>Wind<b>${num(cd.wind)?cd.wind+' m/s':'–'}</b>${cd.wdir?'uit die '+esc(AFD(cd.wdir)):''}${num(cd.pred)?' · sekerheid '+cd.pred+'%':''}</div>
+ <div>Warmste<b class="hot">${rnd(hot?.max)}°</b>${hot?esc(kort(hot.date)):''}</div><div>Koudste nag<b class="wet">${rnd(cold?.min)}°</b>${cold?esc(kort(cold.date)):''}</div><div>Reën ${mmN} dae<b>${fmm(tot)||0} mm</b>${dry} droë dae; beste kans ${wet?esc(kort(wet.date)):''}</div></div>
+ ${townRain(t)}
+ <table><tr><th>Dag</th><th>Maks</th><th>Min</th><th>Kans</th><th>mm</th>${hasD?'<th>Uit</th>':''}${hasW?'<th>Wind</th>':''}${hasS?'<th>Son</th>':''}${hasP?'<th>Seker</th>':''}</tr>${ds.map((d,i)=>`<tr class="${i>=7?'w2':''}${i===day?' cur':''}"><td>${esc(kort(d.date))}</td><td class="hot">${rnd(d.max)}°</td><td class="wet">${rnd(d.min)}°</td><td>${num(d.pop)?Math.round(d.pop)+'%':'–'}</td><td>${fmm(d.mm)}</td>${hasD?`<td>${d.wdir&&CMP[d.wdir]!=null?`<span class="arr" style="transform:rotate(${CMP[d.wdir]+180}deg)" aria-hidden="true">↑</span> `:''}${esc(AFD(d.wdir))}</td>`:''}${hasW?`<td>${num(d.wind)?d.wind:''}</td>`:''}${hasS?`<td>${num(d.sun)?d.sun+' h':''}</td>`:''}${hasP?`<td>${num(d.pred)?d.pred+'%':''}</td>`:''}</tr>`).join('')}</table>
+ <table style="margin-top:10px"><tr><th>Bronne vir ${esc(kort(cd.date))}</th><th>Maks</th><th>Min</th></tr><tr><td>meteoblue</td><td>${rnd(cd.mbmax)}°</td><td>${rnd(cd.mbmin)}°</td></tr><tr><td>yr.no</td><td>${rnd(cd.yrmax)}°</td><td>${day===0&&num(cd.yrmin)?'nie gebruik nie':rnd(cd.yrmin)+'°'}</td></tr><tr><td>AccuWeather</td><td>${rnd(cd.acmax)}°</td><td>${rnd(cd.acmin)}°</td></tr>${num(cd.eamax)?`<tr><td>easeweather</td><td>${rnd(cd.eamax)}°</td><td>${rnd(cd.eamin)}°</td></tr>`:''}${num(cd.wbmax)?`<tr><td>WeatherBug</td><td>${rnd(cd.wbmax)}°</td><td>${rnd(cd.wbmin)}°</td></tr>`:''}<tr><td><b>Gemiddeld${num(cd.n)?' ('+cd.n+' bronne)':''}</b></td><td><b>${rnd(cd.max)}°</b></td><td><b>${rnd(cd.min)}°</b></td></tr></table>
+ ${windTbl(t)}<div class="src"><b style="color:#fff">Bronne</b>${srcList(BRONNE.slice(0,8))}Week 2 (grys) is minder seker.</div>`;
+ el.classList.add('on')}
+function townRain(t){if(!t.uur||!t.uur.length){const d0=t.days[0],d1=t.days[1];return `<div class="rt"><h3>Reën vandag en môre</h3><p>Uurlikse reëntye is net beskikbaar vir die 20 dorpe in jou gebied. Hier: vandag ${num(d0?.mm)?fmm(d0.mm)+' mm':'geen mm-syfer'} (${num(d0?.pop)?d0.pop+'% kans':'–'}), môre ${num(d1?.mm)?fmm(d1.mm)+' mm':'geen mm-syfer'} (${num(d1?.pop)?d1.pop+'% kans':'–'}).</p></div>`}
+ return '<div class="rt">'+t.uur.map((u,k)=>{const p=periods(u.hours),tot=p.reduce((a,x)=>a+x.mm,0),map={};u.hours.forEach(x=>map[x.h]=x);
+  const hs=[];for(let h=0;h<24;h++)hs.push(h);
+  return `<h3>Reën ${k===0?'vandag':'môre'} (${esc(kort(u.date))})</h3><p>${p.length?p.map(x=>`<b>${hh(x.s)}–${hh(x.e+1)}</b> (${x.mm<1?x.mm.toFixed(1):Math.round(x.mm*10)/10} mm)`).join(', ')+` · totaal ${Math.round(tot*10)/10} mm`:'Droog, geen reën verwag nie.'}</p>
+  <div class="rg">${hs.map(h=>{const v=map[h];return `<div style="${v?(rainBg(v.mm)?rainBg(v.mm)+';color:#0B2340':''):'opacity:.35'}" title="${hh(h)}: ${v&&num(v.mm)?v.mm:0} mm"><b>${v&&num(v.mm)&&v.mm>0?(v.mm<1?v.mm.toFixed(1):Math.round(v.mm)):''}</b>${String(h).padStart(2,'0')}</div>`}).join('')}</div>`}).join('')+'<p class="src">Elke blokkie is een uur (00–23); die getal is mm in daardie uur. Grys ure is reeds verby. Bron: yr.no.</p></div>'}
+function windTbl(t){if(!t.uur||!t.uur.length)return '<p class="src">Uurlikse windrigting is net beskikbaar vir die 20 dorpe in jou gebied.</p>';
+ return t.uur.map((u,k)=>`<h3 style="margin:14px 0 4px;font-size:17px">Wind per uur: ${k===0?'vandag':'môre'} (${esc(kort(u.date))})</h3><table><tr><th>Uur</th><th>Waai uit</th><th>Spoed</th><th>Rukwind</th><th>Temp</th><th>mm</th><th>Spuit?</th></tr>${u.hours.map(x=>{const sp=sprayTxt(x),deg=CMP[x.dir];return `<tr><td>${String(x.h).padStart(2,'0')}:00</td><td>${deg!=null?`<span class="arr" style="transform:rotate(${deg+180}deg)" aria-hidden="true">↑</span> `:''}${esc(AFD(x.dir))}</td><td>${num(x.ws)?x.ws+' m/s':''}</td><td>${num(x.gust)?x.gust+' m/s':''}</td><td>${num(x.t)?Math.round(x.t)+'°':''}</td><td>${num(x.mm)&&x.mm>0?x.mm:''}</td><td class="${sp[1]}">${sp[0]}</td></tr>`}).join('')}</table>`).join('')+'<p class="src">Spuit? is net \'n algemene riglyn: 1–4 m/s (omtrent 3–15 km/h) en droog. Onder 1 m/s is daar kans op temperatuuromkering en drywing; bo 4 m/s waai dit te veel. Volg altyd die etiket. Pyltjie wys waarheen die wind waai; "waai uit" is waarvandaan dit kom. Bron: yr.no.</p>'}
+document.getElementById('det').addEventListener('click',e=>{const g=e.target.closest('.go');if(g){const i=+g.dataset.i,t=D.dorpe[i];openTown(i);fit([[t.lon-1.3,t.lat-1],[t.lon+1.3,t.lat+1]],700);return}if(e.target.closest('.x'))closeDet()});
+function hrsUi(){const el=document.getElementById('hrs'),has=layer==='wind'&&D.dorpe.some(t=>uurOf(t,day));el.classList.toggle('on',has);if(!has)return;
+ const hs=[...new Set(D.dorpe.flatMap(t=>(uurOf(t,day)?.hours||[]).map(x=>x.h)))].sort((a,b)=>a-b);const r=document.getElementById('hr');r.min=hs[0];r.max=hs[hs.length-1];
+ if(hr==null||hr<hs[0]||hr>hs[hs.length-1])hr=day===0?hs[0]:12;r.value=hr;document.getElementById('hrl').textContent=String(hr).padStart(2,'0')+':00'}
+document.getElementById('hr').addEventListener('input',e=>{hr=+e.target.value;document.getElementById('hrl').textContent=String(hr).padStart(2,'0')+':00';req()});
+function ui(){hrsUi();
+ document.getElementById('layers').innerHTML=Object.entries(LAY).map(([k,L])=>`<button type="button" data-k="${k}" aria-pressed="${k===layer}"><i style="background:${L.c}"></i>${esc(L.n)}</button>`).join('');
+ document.getElementById('days').innerHTML=D.dorpe[0].days.map((d,i)=>{const p=kort(d.date).split(' ');return `<button type="button" data-d="${i}" class="${i>=7?'w2':''}" aria-pressed="${i===day}">${esc(p[0])}<b>${esc(p[1])}</b><canvas data-moon="${esc(d.date)}" width="32" height="32" aria-hidden="true"></canvas></button>`}).join('');paintMoons(document.getElementById('days'))}
+const lbtn=document.getElementById('lbtn'),lyr=document.getElementById('layers');const setPop=o=>{lyr.classList.toggle('open',o);lbtn.setAttribute('aria-expanded',o)};
+lbtn.addEventListener('click',e=>{e.stopPropagation();setPop(!lyr.classList.contains('open'))});
+document.addEventListener('click',e=>{if(lyr.classList.contains('open')&&!e.target.closest('#layers,#lbtn'))setPop(false)});
+document.getElementById('layers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;layer=b.dataset.k;setPop(false);try{localStorage.setItem('melior-weer-laag',layer)}catch(x){}ui();req()});
+document.getElementById('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setDay(+b.dataset.d)});
+function setDay(i){day=i;hr=null;ui();req();if(town!=null)detail();const b=document.querySelector(`#days button[data-d="${i}"]`);if(b)b.scrollIntoView({block:'nearest',inline:'nearest'})}
+document.getElementById('views')?.addEventListener('click',e=>{const b=e.target.closest('button');if(b)fit(b.dataset.v,800)});
+document.getElementById('zin')?.addEventListener('click',()=>d3.select(cv).transition().duration(300).call(zoom.scaleBy,2));
+document.getElementById('zout')?.addEventListener('click',()=>d3.select(cv).transition().duration(300).call(zoom.scaleBy,.5));
+document.getElementById('play').addEventListener('click',()=>{const b=document.getElementById('play');if(timer){clearInterval(timer);timer=null;b.textContent='▶';return}b.textContent='❚❚';timer=setInterval(()=>setDay((day+1)%D.dorpe[0].days.length),1300)});
+document.getElementById('sf')?.addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('q').value.trim().toLowerCase();if(!q||!D)return;document.getElementById('q').blur();
+ let i=D.dorpe.findIndex(t=>t.name.toLowerCase()===q);if(i<0)i=D.dorpe.findIndex(t=>t.name.toLowerCase().startsWith(q));
+ if(i>=0){const t=D.dorpe[i];openTown(i);fit([[t.lon-1.3,t.lat-1],[t.lon+1.3,t.lat+1]],800);return}
+ const c=CITY.find(c=>c[0].toLowerCase().startsWith(q));if(c){place={name:c[0],lat:c[1],lon:c[2]};town=null;showPlace();fit([[c[2]-4,c[1]-3],[c[2]+4,c[1]+3]],800);return}
+ const k=countries.find(c=>c.name.toLowerCase().startsWith(q));if(k){fit(d3.geoBounds(k.f),800);place={name:k.name,lat:k.c[1],lon:k.c[0]};town=null;showPlace();return}
+ });
+document.addEventListener('keydown',e=>{if(!D||e.target.closest('select,input'))return;if(e.key==='ArrowRight')setDay(Math.min(day+1,13));if(e.key==='ArrowLeft')setDay(Math.max(day-1,0));if(e.key==='Escape')closeDet()});
+new ResizeObserver(()=>size()).observe(mapEl);
+d3.select(cv).call(zoom).on('dblclick.zoom',null);
+setTimeout(()=>{const h=document.getElementById('twohint');if(h)h.style.display='none'},7000);
+
+/* sheet */
+const cellBg=p=>{if(!num(p))return['transparent','inherit'];const t=Math.max(0,Math.min(1,p/100)),a=[20,58,99],m=[31,95,138],b=[47,134,216],mix=(x,y,f)=>x.map((v,i)=>Math.round(v+(y[i]-v)*f)),c=t<.5?mix(a,m,t*2):mix(m,b,(t-.5)*2);return['rgb('+c.join(',')+')','#fff']};
+const fig=document.getElementById('fig'),svg=document.getElementById('chart');
+const myT=()=>D.dorpe.filter(t=>t.grp==='my');
+const focusT=()=>sel==='my'?myT():D.dorpe.filter(t=>t.name===sel);
+const near5=(f)=>{const c=D.dorpe.find(t=>t.name===sel);if(!c)return [];const o=D.dorpe.filter(t=>t!==c&&(!f||f(t))).map(t=>({t,d:km(c.lat,c.lon,t.lat,t.lon)})).sort((a,b)=>a.d-b.d).slice(0,10);o.forEach(x=>x.t._km=Math.round(x.d));o.sort((a,b)=>abc(a.t,b.t));return [c,...o.map(x=>x.t)].map(t=>{if(t===c)t._km=0;return t})};
+const tnm=t=>t.name;
+function series(){const dates=D.dorpe[0].days.map(d=>d.date);
+ if(sel==='my'){const ts=myT();return dates.map((dt,i)=>({date:dt,max:avg(ts.map(t=>t.days[i]?.max)),min:avg(ts.map(t=>t.days[i]?.min)),pop:Math.max(...ts.map(t=>num(t.days[i]?.pop)?t.days[i].pop:0))}))}
+ return (D.dorpe.find(t=>t.name===sel)||D.dorpe[0]).days}
+function draw(){if(!D)return;const s=series(),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+ const small=W<520,L=small?30:40,R=10,Tp=14,B=small?34:40,n=s.length,cw=(W-L-R)/n;
+ const ts=s.flatMap(d=>[d.max,d.min]).filter(num),lo=Math.floor((Math.min(...ts)-3)/5)*5,hi=Math.ceil((Math.max(...ts)+2)/5)*5;
+ const y=v=>Tp+(H-Tp-B)*(1-(v-lo)/(hi-lo)),x=i=>L+cw*(i+.5),yp=p=>Tp+(H-Tp-B)*(1-p/100);let o='';
+ if(n>7)o+=`<rect x="${L+cw*7}" y="${Tp}" width="${cw*(n-7)}" height="${H-Tp-B}" fill="#1F3D6B"/><text x="${W-R-4}" y="${Tp+14}" text-anchor="end" font-size="12" fill="var(--mut)">week 2 · minder seker</text>`;
+ for(let v=lo;v<=hi;v+=5)o+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${v}°</text>`;
+ s.forEach((d,i)=>{if(num(d.pop)&&d.pop>0){const bw=Math.min(cw*.5,22);o+=`<rect x="${x(i)-bw/2}" y="${yp(d.pop)}" width="${bw}" height="${H-B-yp(d.pop)}" fill="#C9A55C" opacity=".6" rx="2"/>`;if(!small||d.pop>=40)o+=`<text x="${x(i)}" y="${yp(d.pop)-4}" text-anchor="middle" font-size="11" fill="var(--mut)">${Math.round(d.pop)}%</text>`}
+  const lb=kort(d.date).split(' ');if(!small||i%2==0)o+=`<text x="${x(i)}" y="${H-B+16}" text-anchor="middle" font-size="12" fill="var(--ink)">${esc(lb[0])}</text><text x="${x(i)}" y="${H-B+30}" text-anchor="middle" font-size="11" fill="var(--mut)">${esc(lb[1])}</text>`});
+ const ln=(k,c)=>{const p=s.map((d,i)=>num(d[k])?`${x(i)},${y(d[k])}`:null).filter(Boolean);return `<path d="M${p.join('L')}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`+s.map((d,i)=>num(d[k])?`<circle cx="${x(i)}" cy="${y(d[k])}" r="3" fill="${c}"/>`+(small?'':`<text x="${x(i)}" y="${y(d[k])+(k==='max'?-8:16)}" text-anchor="middle" font-size="11" fill="${c}">${Math.round(d[k])}</text>`):'').join('')};
+ o+=ln('max','#DF492C')+ln('min','#8fd0ff');svg.innerHTML=o}
+new ResizeObserver(draw).observe(fig);
+function tiles(){let hot={v:-99},cold={v:99},wet={v:-1};const ts=focusT();
+ ts.forEach(t=>t.days.forEach(d=>{if(num(d.max)&&d.max>hot.v)hot={v:d.max,t:t.name,d:d.date};if(num(d.min)&&d.min<cold.v)cold={v:d.min,t:t.name,d:d.date};if(num(d.pop)&&d.pop>wet.v)wet={v:d.pop,t:t.name,d:d.date}}));
+ const tots=ts.map(t=>({n:t.name,s:t.days.reduce((a,d)=>a+(num(d.mm)?d.mm:0),0)})),av=avg(tots.map(t=>t.s)),mx=tots.reduce((a,b)=>b.s>a.s?b:a,tots[0]),mmDays=ts[0].days.filter(d=>num(d.mm)).length;
+ const one=ts.length===1,T=[['h',one?'Warmste dag':'Warmste dag (my gebied)',hot.d?Math.round(hot.v)+'°C':'–',hot.d?`${hot.t}, ${kort(hot.d)}`:''],['','Koudste nag',cold.d?Math.round(cold.v)+'°C':'–',cold.d?`${cold.t}, ${kort(cold.d)}`:''],wet.d?['r','Beste kans op reën',wet.v+'%',`${wet.t}, ${kort(wet.d)}`]:['r','Beste kans op reën','–','geen reënkans-syfer (net yr.no)'],['r','Verwagte reën',Math.round(av)+' mm',one?`totaal oor ${mmDays} dae`:`gemiddeld oor ${mmDays} dae; meeste ${mx.n} (${Math.round(mx.s)} mm)`]];
+ document.getElementById('tiles').innerHTML=T.map(t=>`<div class="tile ${t[0]}"><div class="k">${t[1]}</div><div class="big">${esc(t[2])}</div><div class="w">${esc(t[3])}</div></div>`).join('')}
+function picker(){const grp=g=>D.dorpe.filter(t=>t.grp===g).slice().sort(abc).map(t=>`<option value="${esc(t.name)}"${t.name===sel?' selected':''}>${esc(t.name)}</option>`).join('');
+ if(document.activeElement!==document.getElementById('pick'))document.getElementById('pick').value=sel;
+ document.getElementById('chartT').textContent=sel==='my'?'My gebied, dag vir dag':sel+', dag vir dag'}
+const SAPROV={'Pretoria':'Gauteng','Johannesburg':'Gauteng','Rustenburg':'Noordwes','Brits':'Noordwes','Mahikeng':'Noordwes','Mafikeng':'Noordwes','Potchefstroom':'Noordwes','Klerksdorp':'Noordwes','Groblersdal':'Limpopo','Mbombela':'Mpumalanga','Nelspruit':'Mpumalanga','eMalahleni':'Mpumalanga','Witbank':'Mpumalanga','Middelburg':'Mpumalanga','Lydenburg':'Mpumalanga','Ermelo':'Mpumalanga','Bloemfontein':'Vrystaat','Welkom':'Vrystaat','Kimberley':'Noord-Kaap','Upington':'Noord-Kaap','Durban':'KwaZulu-Natal','Pietermaritzburg':'KwaZulu-Natal','Kaapstad':'Wes-Kaap','George':'Wes-Kaap','Gqeberha':'Oos-Kaap','Port Elizabeth':'Oos-Kaap','Oos-Londen':'Oos-Kaap'};
+const provOf=t=>t.prov||(t.grp==='my'||t.grp==='lim'?'Limpopo':SAPROV[t.name]||SAPROV[t.alias]||'Ander');
+{const pk=document.getElementById('pick'),pl=document.getElementById('pklist'),pb=document.getElementById('pkbtn');
+ const go=(v,final)=>{const q=v.trim().toLowerCase();if(!q)return false;const nm=t=>[t.name.toLowerCase(),(t.alias||'').toLowerCase()];let t=findT(q);if(!t&&final){const c=D.dorpe.filter(t=>nm(t).some(x=>x&&x.startsWith(q))).sort(abc);t=c[0]||D.dorpe.filter(t=>nm(t).some(x=>x&&x.includes(q))).sort(abc)[0]}if(!t)return false;choose(t.name);return true};
+ const choose=n=>{sel=n;try{localStorage.setItem('melior-weer-dorp2',sel)}catch(x){}tlDay=0;pk.value=sel;close();sheet()};
+ const pOrd=(a,b)=>a==='Limpopo'?-1:b==='Limpopo'?1:a.localeCompare(b,'af');
+ const show=()=>{pl.hidden=false;pk.setAttribute('aria-expanded','true');pb.classList.add('open')};
+ const townBtn=t=>`<button type="button" role="option" class="pki${t.name===sel?' on':''}" data-n="${esc(t.name)}">${esc(t.name)}${t.alias?`<small>${esc(t.alias)}</small>`:''}</button>`;
+ const provs=()=>{if(!D)return;const by={};D.dorpe.forEach(t=>{const p=provOf(t);by[p]=(by[p]||0)+1});
+  pl.innerHTML=`<div class="pkh">Kies 'n provinsie</div>`+Object.keys(by).sort(pOrd).map(p=>`<button type="button" class="pkp" data-p="${esc(p)}"><span>${esc(p)}</span><small>${by[p]} dorpe</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 6.3a1 1 0 0 1 1.4 0l5 5a1 1 0 0 1 0 1.4l-5 5a1 1 0 1 1-1.4-1.4l4.3-4.3-4.3-4.3a1 1 0 0 1 0-1.4Z"/></svg></button>`).join('');
+  show();pl.scrollTop=0};
+ const prov=p=>{const ts=D.dorpe.filter(t=>provOf(t)===p).sort(abc);
+  pl.innerHTML=`<div class="pkh pkhb"><button type="button" class="pkb" aria-label="Terug na provinsies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 1 0 1.4L10.4 12l4.3 4.3a1 1 0 1 1-1.4 1.4l-5-5a1 1 0 0 1 0-1.4l5-5a1 1 0 0 1 1.4 0Z"/></svg>Provinsies</button>${esc(p)} <span>${ts.length}</span></div>`+ts.map(townBtn).join('');
+  show();pl.scrollTop=0};
+ const open=q=>{if(!D)return;q=(q||'').trim().toLowerCase();if(!q){provs();return}const by={};D.dorpe.forEach(t=>{if(!(t.name.toLowerCase().includes(q)||(t.alias||'').toLowerCase().includes(q)))return;(by[provOf(t)]=by[provOf(t)]||[]).push(t)});
+  const ps=Object.keys(by).sort(pOrd);
+  pl.innerHTML=ps.length?ps.map(p=>`<div class="pkg"><div class="pkh">${esc(p)} <span>${by[p].length}</span></div>${by[p].sort(abc).map(townBtn).join('')}</div>`).join(''):'<p class="pk0">Geen dorp gevind nie</p>';
+  show();pl.scrollTop=0};
+ const close=()=>{pl.hidden=true;pk.setAttribute('aria-expanded','false');pb.classList.remove('open')};
+ pb.addEventListener('mousedown',e=>e.preventDefault());
+ pb.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(pl.hidden)open('');else close()});
+ pl.addEventListener('mousedown',e=>e.preventDefault());
+ pl.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const pp=e.target.closest('.pkp');if(pp){prov(pp.dataset.p);return}if(e.target.closest('.pkb')){provs();return}const b=e.target.closest('.pki');if(b){choose(b.dataset.n);pk.blur()}});
+ pk.addEventListener('input',()=>open(pk.value));
+ pk.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(D&&!go(pk.value,true))pk.value=sel;close();pk.blur()}else if(e.key==='Escape'){pk.value=sel;close();pk.blur()}});
+ pk.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==pk){close();pk.value=sel}},150));
+ pk.addEventListener('focus',()=>pk.select());
+ document.addEventListener('click',e=>{if(!e.target.closest('.srch'))close()});}
+document.getElementById('gsel').addEventListener('change',e=>{gsel=e.target.value;grid()});
+function grid(){const days=D.dorpe[0].days,rows=sel!=='my'?near5():D.dorpe.filter(t=>gsel==='all'||t.grp===gsel).slice().sort(abc);document.getElementById('gselw').style.display=sel!=='my'?'none':'';
+ let h='<thead><tr><th class="town">Plek</th>'+days.map((d,i)=>`<th class="${i>=7?'w2o':''}">${esc(kort(d.date))}</th>`).join('')+'<th>mm totaal</th></tr></thead><tbody>';
+ rows.forEach(t=>{let tot=0,any=false;h+=`<tr${t.name===sel?' class="sel"':''}><th class="town" scope="row">${esc(sel==='my'?t.name:tnm(t))}</th>`+t.days.map((d,i)=>{const[bg,fg]=cellBg(d.pop);if(num(d.mm)){tot+=d.mm;any=true}
+  return `<td class="c ${i>=7?'w2o':''}" style="background:${bg};color:${fg}"><div class="t">${rnd(d.max)}°/${rnd(d.min)}°</div><div class="p">${num(d.pop)?Math.round(d.pop)+'%':'–'}</div><div class="m">${num(d.mm)?fmm(d.mm)+' mm':''}</div></td>`}).join('')+`<td class="tot">${any?Math.round(tot)+' mm':'–'}</td></tr>`});
+ document.getElementById('grid').innerHTML=h+'</tbody>'}
+/* moon (low-precision Meeus; ~15 min) */
+const RD=Math.PI/180,md=(a,b)=>((a%b)+b)%b;
+function elong(ms){const T=(ms/86400000+2440587.5-2451545)/36525,Lp=218.3164477+481267.88123421*T,Dd=297.8501921+445267.1114034*T,Ms=357.5291092+35999.0502909*T,Mp=134.9633964+477198.8675055*T,F=93.2720950+483202.0175233*T;
+ const lm=Lp+6.289*Math.sin(Mp*RD)+1.274*Math.sin((2*Dd-Mp)*RD)+0.658*Math.sin(2*Dd*RD)+0.214*Math.sin(2*Mp*RD)-0.186*Math.sin(Ms*RD)-0.114*Math.sin(2*F*RD);
+ const ls=280.46646+36000.76983*T+1.914602*Math.sin(Ms*RD)+0.019993*Math.sin(2*Ms*RD);return md(lm-ls,360)}
+function moonEvents(from,days){const out=[],st=3600000;let pv=elong(from);for(let t=from+st;t<from+days*864e5;t+=st){const e=elong(t);for(const g of [0,90,180,270]){const a=md(pv-g+180,360)-180,b=md(e-g+180,360)-180;if(a<0&&b>=0){let lo=t-st,hi=t;for(let k=0;k<25;k++){const m=(lo+hi)/2;(md(elong(m)-g+180,360)-180)<0?lo=m:hi=m}out.push({g,t:hi})}}pv=e}return out}
+const PH=['Nuwemaan','Eerste kwartier','Volmaan','Laaste kwartier'];
+const phName=e=>e<12||e>348?'Nuwemaan':e<80?'Groeiende sekel':e<100?'Eerste kwartier':e<168?'Groeiende bolmaan':e<192?'Volmaan':e<260?'Afnemende bolmaan':e<280?'Laaste kwartier':'Afnemende sekel';
+const sast=ms=>new Date(ms+2*3600e3);
+const noonSA=ds=>{const[a,b,c]=ds.split('-').map(Number);return Date.UTC(a,b-1,c,10)};
+const MIMG=new Image();let mready=false;MIMG.onload=()=>{mready=true;if(D){paintMoons(document);}};MIMG.src='maan.png';
+function drawMoon(cv,e){const c=cv.getContext('2d'),W=cv.width,r=W/2-1,cx=W/2;c.clearRect(0,0,W,W);c.save();c.beginPath();c.arc(cx,cx,r,0,7);c.clip();
+ if(mready)c.drawImage(MIMG,cx-r,cx-r,2*r,2*r);else{c.fillStyle='#cfd6de';c.fillRect(0,0,W,W)}
+ const p=e/360,k=Math.cos(2*Math.PI*p),pts=[];const N=40;
+ c.translate(W,0);c.scale(-1,1); /* southern hemisphere: mirror */
+ c.beginPath();
+ if(p<0.5){for(let i=0;i<=N;i++){const y=-r+2*r*i/N,w=Math.sqrt(Math.max(0,1-(y/r)**2));c.lineTo(cx-r*w,cx+y)}for(let i=N;i>=0;i--){const y=-r+2*r*i/N,w=Math.sqrt(Math.max(0,1-(y/r)**2));c.lineTo(cx+r*k*w,cx+y)}}
+ else{for(let i=0;i<=N;i++){const y=-r+2*r*i/N,w=Math.sqrt(Math.max(0,1-(y/r)**2));c.lineTo(cx+r*w,cx+y)}for(let i=N;i>=0;i--){const y=-r+2*r*i/N,w=Math.sqrt(Math.max(0,1-(y/r)**2));c.lineTo(cx-r*k*w,cx+y)}}
+ c.closePath();c.fillStyle='rgba(4,10,22,.82)';c.fill();c.restore();c.beginPath();c.arc(cx,cx,r-.5,0,7);c.lineWidth=Math.max(1,W/60);c.strokeStyle='rgba(255,255,255,.35)';c.stroke()}
+function paintMoons(root){root.querySelectorAll('canvas[data-moon]').forEach(cv=>{const v=cv.dataset.moon;drawMoon(cv,elong(/^\d+$/.test(v)?+v:noonSA(v)))})}
+function moonSection(){const now=Date.now(),e=elong(now),ill=Math.round((1-Math.cos(e*RD))/2*100);
+ document.getElementById('mnbig').innerHTML=`<canvas data-moon="${now}" width="300" height="300" aria-hidden="true"></canvas><b>${esc(phName(e))}</b><span>Vandag ${ill}% verlig</span>`;
+ const ev=moonEvents(now-864e5*2,62).filter(x=>x.t>now-12*3600e3).slice(0,8);
+ let mr=1;document.getElementById('mnlist').innerHTML=ev.map((x,ix)=>{if(x.g===0&&ix>0)mr++;const mc={0:1,180:2,90:3,270:4}[x.g];const d=sast(Math.round(x.t/9e5)*9e5),ds=`${DAG[d.getUTCDay()]} ${d.getUTCDate()} ${MAAND[d.getUTCMonth()]}`,tm=String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0');
+  return `<div class="mnev${x.g===180?' full':''}" style="--c:${mc};--r:${mr}"><canvas data-moon="${Math.round(x.t)}" width="80" height="80" aria-hidden="true"></canvas><div><b>${PH[x.g/90]}</b><span>${esc(ds)}</span><span class="tt">ongeveer<br><b>${tm}</b></span></div></div>`}).join('');
+ const days=D.dorpe[0].days;document.getElementById('mnstrip').innerHTML=days.map(d=>`<div class="mnday"><canvas data-moon="${esc(d.date)}" width="68" height="68" aria-hidden="true"></canvas><b>${esc(kort(d.date))}</b>${Math.round((1-Math.cos(elong(noonSA(d.date))*RD))/2*100)}%</div>`).join('');
+ paintMoons(document.getElementById('mn'))}
+const BRONNE=[['Maks- en mintemperatuur','gemiddeld van SAWS, meteoblue, yr.no, AccuWeather en WeatherBug'],['Reënkans','gemiddeld van SAWS, AccuWeather en WeatherBug'],['Reën in mm','gemiddeld van SAWS, yr.no en meteoblue'],['Reën per uur (reën-tydlyn, vandag en môre)','yr.no'],['Windspoed per dag','gemiddeld van SAWS, yr.no, meteoblue en WeatherBug'],['Windrigting per dag','meeste stemme van SAWS, meteoblue, WeatherBug en yr.no'],['Wind per uur en rigting (vandag en môre)','yr.no'],['Sekerheid van die voorspelling','meteoblue'],['Waarskuwings','SAWS (Suid-Afrikaanse Weerdiens)'],['Maanfases','bereken in die app'],['Kaart','OpenStreetMap (dieselfde kaart as SAWS; in die Claude-weergawe Esri) en Natural Earth (landsgrense)']];
+const srcList=items=>'<ul class="bron">'+items.map(([a,b])=>`<li><b>${esc(a)}:</b> ${esc(b)}</li>`).join('')+'</ul>';
+const abc=(a,b)=>a.name.localeCompare(b.name,'af',{sensitivity:'base'});
+let tlDay=0;
+const rainBg=mm=>{if(!num(mm)||mm<=0)return'';const t=Math.min(1,Math.log10(1+mm*4)/1.4);const a=[31,95,138],b=[143,208,255];return'background:rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')+')'};
+function periods(hours){const out=[];let cur=null;hours.forEach(h=>{if(num(h.mm)&&h.mm>0){if(cur&&h.h===cur.e+1){cur.e=h.h;cur.mm+=h.mm}else{cur={s:h.h,e:h.h,mm:h.mm};out.push(cur)}}});return out}
+const hh=h=>String(h).padStart(2,'0')+':00';
+function timeline(){const hasU=t=>t.uur&&t.uur.length,my=sel==='my'?myT().filter(hasU):near5(hasU).filter(t=>hasU(t)&&(t.name===sel||t._km<=150)),el=document.getElementById('tl');if(!my.length){el.style.display='';document.getElementById('tlbar').innerHTML='';document.getElementById('tlg').innerHTML='';document.getElementById('tlsum').textContent='Uurlikse reëntye is net beskikbaar vir die 20 dorpe in jou gebied.';return}el.style.display='';
+ const dates=[...new Set(my.flatMap(t=>t.uur.map(u=>u.date)))].sort();if(tlDay>=dates.length)tlDay=0;const dt=dates[tlDay];
+ document.getElementById('tlbar').innerHTML=dates.map((d,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===tlDay}">${i===0?'Vandag':'Môre'} · ${esc(kort(d))}</button>`).join('');
+ const rows=my.map(t=>{const u=t.uur.find(x=>x.date===dt);return{t,u,p:u?periods(u.hours):[]}});
+ const hs=[...new Set(rows.flatMap(r=>r.u?r.u.hours.map(h=>h.h):[]))].sort((a,b)=>a-b);
+ const wet=rows.filter(r=>r.p.length);
+ const cT=D.dorpe.find(t=>t.name===sel),noU=sel!=='my'&&cT&&!(cT.uur&&cT.uur.length),pre=noU?`<span style="color:var(--mut)">${esc(sel)} het nie reën per uur nie; hier is die naaste dorpe wat dit wel het.</span><br>`:'';
+ document.getElementById('tlsum').innerHTML=pre+(wet.length?`Reën verwag by <b>${wet.length} van ${rows.length}</b> dorpe; eerste reën omstreeks <b>${hh(Math.min(...wet.map(r=>r.p[0].s)))}</b>, meeste by <b>${esc(wet.reduce((a,b)=>b.p.reduce((x,y)=>x+y.mm,0)>a.p.reduce((x,y)=>x+y.mm,0)?b:a).t.name)}</b>.`:'Geen reën verwag by enige van hierdie dorpe nie.');
+ let h='<thead><tr><th class="t">Dorp</th><th class="t" style="position:static">Wanneer</th>'+hs.map(x=>`<th>${String(x).padStart(2,'0')}</th>`).join('')+'</tr></thead><tbody>';
+ rows.forEach(r=>{const map={};(r.u?.hours||[]).forEach(x=>map[x.h]=x);
+  h+=`<tr${r.t.name===sel?' class="sel"':''}><th class="t" scope="row">${esc(tnm(r.t))}</th><td class="s">${r.p.length?r.p.map(p=>`<b>${hh(p.s)}–${hh(p.e+1)}</b> (${p.mm<1?p.mm.toFixed(1):Math.round(p.mm*10)/10} mm)`).join('<br>'):'droog'}</td>`+hs.map(x=>{const v=map[x];return `<td class="h" style="${v?rainBg(v.mm):'background:transparent'}" title="${hh(x)}: ${v&&num(v.mm)?v.mm:0} mm">${v&&num(v.mm)&&v.mm>=1?Math.round(v.mm):''}</td>`}).join('')+'</tr>'});
+ document.getElementById('tlg').innerHTML=h+'</tbody>';heat(rows,hs,dt);tchart(rows,dt)}
+
+let tcLast=null;
+function tchart(rows,dt){tcLast=[rows,dt];const box=document.getElementById('tcfig');if(!box)return;
+ let r=rows.find(x=>x.t.name===sel)||rows[0];const T=document.getElementById('tcT'),sub=document.getElementById('tcsub');
+ if(!r||!r.u){T.textContent='Temperatuur per uur';sub.textContent='Geen uurlikse temperature beskikbaar nie.';box.innerHTML='';return}
+ const hrs=r.u.hours.filter(x=>num(x.t));T.textContent=`${r.t.name}: temperatuur per uur`;
+ const mx=hrs.reduce((a,x)=>!a||x.t>a.t?x:a,null),mn=hrs.reduce((a,x)=>!a||x.t<a.t?x:a,null);
+ sub.innerHTML=(r.t.name!==sel?`${esc(sel)} het nie uurlikse data nie; dit is die naaste dorp. `:'')+`${tlDay===0?'Vandag':'Môre'} (${esc(kort(dt))}): warmste <b class="hot">${Math.round(mx.t)}°C om ${hh(mx.h)}</b>, koelste <b class="cool">${Math.round(mn.t)}°C om ${hh(mn.h)}</b>.`;
+ const W=Math.max(300,box.clientWidth||800),H=W<560?240:300,m={l:38,r:14,t:28,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
+ const lo=Math.floor(Math.min(...hrs.map(x=>x.t),20)/5)*5,hi=Math.ceil(Math.max(...hrs.map(x=>x.t),36)/5)*5;
+ const x=d3.scaleLinear().domain([hrs[0].h,hrs[hrs.length-1].h]).range([0,iw]),y=d3.scaleLinear().domain([lo,hi]).range([ih,0]);
+ const line=d3.line().x(d=>x(d.h)).y(d=>y(d.t)).curve(d3.curveMonotoneX),area=d3.area().x(d=>x(d.h)).y0(ih).y1(d=>y(d.t)).curve(d3.curveMonotoneX);
+ const stops=[[lo,'#3B6FD8'],[24,'#7CC46A'],[29,'#E9C84A'],[33,'#F0953A'],[37,'#E25A2C'],[hi,'#B3202A']].filter(s=>s[0]>=lo&&s[0]<=hi).map(s=>`<stop offset="${((s[0]-lo)/(hi-lo)*100).toFixed(1)}%" stop-color="${s[1]}"/>`).join('');
+ let g='';for(let v=lo;v<=hi;v+=5)g+=`<line x1="0" x2="${iw}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.12)"/><text x="-8" y="${y(v)+4}" text-anchor="end" class="ax">${v}°</text>`;
+ const step=W<560?3:2;let xl='';hrs.forEach(d=>{if(d.h%step===0)xl+=`<text x="${x(d.h)}" y="${ih+20}" text-anchor="middle" class="ax">${String(d.h).padStart(2,'0')}</text>`});
+ const ref=35<=hi&&35>=lo?`<line x1="0" x2="${iw}" y1="${y(35)}" y2="${y(35)}" stroke="#F0953A" stroke-dasharray="5 5" stroke-width="1.5"/><text x="${iw}" y="${y(35)-6}" text-anchor="end" class="ref">35°C</text>`:'';
+ const pts=hrs.map(d=>`<circle cx="${x(d.h)}" cy="${y(d.t)}" r="${d===mx||d===mn?5.5:3}" fill="${d===mx?'#FF6B3D':d===mn?'#5AB8FF':'#fff'}" stroke="#0C1D3A" stroke-width="1.5"><title>${hh(d.h)}: ${Math.round(d.t*10)/10}°C</title></circle>`).join('');
+ const lab=hrs.filter((d,i)=>d===mx||d===mn||(d.h%step===0&&d!==mx&&d!==mn&&Math.abs(d.h-mx.h)>1&&Math.abs(d.h-mn.h)>1)).map(d=>`<text x="${x(d.h)}" y="${y(d.t)-10}" text-anchor="middle" class="${d===mx?'vmx':d===mn?'vmn':'v'}">${Math.round(d.t)}°</text>`).join('');
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Temperatuur per uur vir ${esc(r.t.name)}"><defs><linearGradient id="tcl" x1="0" y1="1" x2="0" y2="0" gradientUnits="objectBoundingBox">${stops}</linearGradient><linearGradient id="tca" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F0953A" stop-opacity=".35"/><stop offset="100%" stop-color="#3B6FD8" stop-opacity="0"/></linearGradient></defs><g transform="translate(${m.l},${m.t})">${g}${ref}<path d="${area(hrs)}" fill="url(#tca)"/><path d="${line(hrs)}" fill="none" stroke="url(#tcl)" stroke-width="3.5" stroke-linecap="round"/>${pts}${lab}${xl}</g></svg>`}
+window.addEventListener('resize',()=>{if(tcLast&&document.getElementById('v-reen').classList.contains('on'))tchart(...tcLast)});
+function tBg(v){if(!num(v))return'background:transparent';const st=[[10,'#3B6FD8'],[18,'#2FA4C9'],[24,'#7CC46A'],[28,'#E9C84A'],[32,'#F0953A'],[36,'#E25A2C'],[40,'#B3202A']];let c=st[0][1];for(const[x,col]of st)if(v>=x)c=col;return`background:${c};color:${v>=24&&v<32?'#2A1E05':'#fff'}`}
+function heat(rows,hs,dt){const hp=hrs=>{const o=[];let cur=null;hrs.forEach(x=>{if(num(x.t)&&x.t>=35){if(cur&&x.h===cur.e+1)cur.e=x.h;else{cur={s:x.h,e:x.h};o.push(cur)}}});return o};
+ let all=[];const R=rows.map(r=>{const hrs=(r.u?.hours||[]).filter(x=>num(x.t));const mx=hrs.reduce((a,x)=>!a||x.t>a.t?x:a,null),mn=hrs.reduce((a,x)=>!a||x.t<a.t?x:a,null);if(mx)all.push({t:r.t,mx});return{...r,hrs,mx,mn,hot:hp(hrs)}});
+ const top=all.reduce((a,b)=>!a||b.mx.t>a.mx.t?b:a,null),hotN=R.filter(r=>r.hot.length).length;
+ document.getElementById('htsum').innerHTML=top?`Warmste: <b>${esc(top.t.name)} ${Math.round(top.mx.t)}°C</b> omstreeks <b>${hh(top.mx.h)}</b>. ${hotN?`Bo 35°C by <b>${hotN} van ${R.length}</b> dorpe.`:'Nêrens bo 35°C nie.'}`:'Geen uurlikse temperature beskikbaar nie.';
+ let h='<thead><tr><th class="t">Dorp</th>'+hs.map(x=>`<th>${String(x).padStart(2,'0')}</th>`).join('')+'</tr></thead><tbody>';
+ R.forEach(r=>{const map={};r.hrs.forEach(x=>map[x.h]=x);
+  h+=`<tr${r.t.name===sel?' class="sel"':''}><th class="t" scope="row">${esc(tnm(r.t))}</th>`+hs.map(x=>{const v=map[x];return `<td class="h" style="${v?tBg(v.t):'background:transparent'}" title="${hh(x)}: ${v?Math.round(v.t)+'°C':'–'}">${v?Math.round(v.t):''}</td>`}).join('')+'</tr>'});
+ document.getElementById('htg').innerHTML=h+'</tbody>'}
+document.getElementById('tlbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tlDay=+b.dataset.i;timeline()}});
+function townSum(t){const ds=t.days,mmD=ds.filter(d=>num(d.mm)),tot=mmD.reduce((a,d)=>a+d.mm,0),best=(arr,k,f)=>arr.reduce((a,d)=>num(d[k])&&(!a||f(d[k],a[k]))?d:a,null);
+ const wet=best(mmD,'mm',(x,y)=>x>y),pop=best(ds,'pop',(x,y)=>x>y),hot=best(ds,'max',(x,y)=>x>y),cool=best(ds,'max',(x,y)=>x<y),cold=best(ds,'min',(x,y)=>x<y);
+ const cand=ds.slice(0,9).filter(d=>num(d.pop)?d.pop<=20:(num(d.mm)&&d.mm<0.5)),spray=best(cand.filter(d=>num(d.wind)),'wind',(x,y)=>x<y)||cand[0];
+ const w2=ds.slice(7).filter(d=>num(d.pop)),w2max=w2.length?Math.max(...w2.map(d=>d.pop)):null;
+ const h=tot>=1&&wet?`Natste dag ${kort(wet.date)} (${fmm(wet.mm)} mm); ${Math.round(tot)} mm oor ${mmD.length} dae`:`Droog: minder as 1 mm oor ${mmD.length} dae`;
+ const k=`${t.name}: tot ${rnd(hot?.max)}°C, ${Math.round(tot)} mm reën verwag.`;
+ const p=[`Reën: ${tot>=1&&wet?`natste dag ${kort(wet.date)} (${fmm(wet.mm)} mm); `:''}totaal ${Math.round(tot)} mm oor ${mmD.length} dae; hoogste kans ${pop?pop.pop+'% op '+kort(pop.date):'–'}.`,
+  `Hitte: warmste ${hot?kort(hot.date)+' ('+rnd(hot.max)+'°C)':'–'}, koelste ${cool?kort(cool.date)+' ('+rnd(cool.max)+'°C)':'–'}; koudste nag ${rnd(cold?.min)}°C. ${num(cold?.min)&&cold.min<=3?'Ryp moontlik.':'Geen ryp nie.'}`,
+  `Spuit: ${spray?`beste dag ${kort(spray.date)} (${num(spray.pop)?spray.pop+'% reënkans':'droog'}${num(spray.wind)?', '+spray.wind+' m/s':''})`:'geen droë dag in die eerste 9 dae nie'}. ${w2max!=null?'Week 2: reënkans tot '+w2max+'%.':''}`];
+ return{h,k,p}}
+function sheet(){const days=D.dorpe[0].days,a=days[0].date,b=days[days.length-1].date,u=new Date(D.uitgereik);
+ const ut=`bygewerk ${u.getDate()} ${MAAND[u.getMonth()]} ${u.getFullYear()}, ${String(u.getHours()).padStart(2,'0')}:${String(u.getMinutes()).padStart(2,'0')}`;
+ {const da=pd(a),db=pd(b),rng=da.getMonth()===db.getMonth()&&da.getFullYear()===db.getFullYear()?`${da.getDate()}–${db.getDate()} ${MAAND[db.getMonth()]} ${db.getFullYear()}`:da.getFullYear()===db.getFullYear()?`${lang(a)} – ${lang(b)} ${db.getFullYear()}`:`${lang(a)} ${da.getFullYear()} – ${lang(b)} ${db.getFullYear()}`;document.getElementById('bsub').innerHTML=`${esc(rng)}<br>Laaste opdatering: ${esc(D.uitgereik?lang(D.uitgereik.slice(0,10))+' '+D.uitgereik.slice(0,4)+', '+D.uitgereik.slice(11,16):'onbekend')}`}
+ document.getElementById('meta').textContent=`${D.gebied}: ${lang(a)} tot ${lang(b)} ${pd(b).getFullYear()} · ${ut}`;
+ if(!D.dorpe.some(t=>t.name===sel)){const f=findT(sel);sel=f?f.name:'Warmbad'}
+ {const S=sel==='my'?{h:D.opskrif,k:D.kortliks_kop||'',p:D.punte||[]}:townSum(focusT()[0]);document.getElementById('headline').textContent=S.h;document.getElementById('kop').textContent=S.k;document.getElementById('punte').innerHTML=S.p.map(p=>`<li>${esc(p)}</li>`).join('');
+ if(sel!=='my')document.getElementById('meta').textContent=`${sel}: ${lang(a)} tot ${lang(b)} ${pd(b).getFullYear()} · ${ut}`}
+ document.getElementById('warn').innerHTML=(D.waarskuwings||[]).map(p=>`<li>${esc(p)}</li>`).join('');
+ document.getElementById('src').innerHTML='<h2>Bronne</h2><p style="margin:0 0 10px;font-size:15px;color:#0F2341">Die weer-toep is \'n opsommende weergawe van die volgende webwerwe: SAWS (Suid-Afrikaanse Weerdiens), meteoblue, yr.no, AccuWeather en WeatherBug.<br>Dag 1–7 is redelik akkuraat, maar dag 8–14 kan meer varieer.</p>'+srcList(BRONNE)+'<p style="margin:8px 0 0">Nylverspreiders</p>';
+ if(document.getElementById('ql'))document.getElementById('ql').innerHTML=[...D.dorpe.map(t=>t.name),...CITY.map(c=>c[0])].map(n=>`<option value="${esc(n)}">`).join('');
+ if(sel!=='my'&&!D.dorpe.some(t=>t.name===sel))sel='my';if(!LAY[layer])layer='max';
+ tiles();timeline();moonSection();picker();grid();draw();hero()}
+/* ---- herontwerp: oorsig, 14-dae strook, oortjies ---- */
+let hday=0,mapFit=false;
+const DAGL=['Sondag','Maandag','Dinsdag','Woensdag','Donderdag','Vrydag','Saterdag'];
+function cond(d){const p=num(d?.pop)?d.pop:null,m=num(d?.mm)?d.mm:null;
+ if((m!=null&&m>=10)||(p!=null&&p>=75&&m!=null&&m>=4))return['storm','Swaar reën moontlik'];
+ if((m!=null&&m>=2)||(p!=null&&p>=55))return['rain','Reën verwag'];
+ if((m!=null&&m>=0.3)||(p!=null&&p>=25))return['part','Kans op buie'];
+ if(p==null&&m==null)return['part','Geen reënsyfer nie'];
+ return['sun','Meestal droog']}
+function ico(k){const sun=(cx,cy,r,ray)=>`<g stroke="#F6C343" stroke-width="3.2" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>{const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);return`<line x1="${cx+c*(r+4)}" y1="${cy+s*(r+4)}" x2="${cx+c*(r+4+ray)}" y2="${cy+s*(r+4+ray)}"/>`}).join('')}</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#F6C343"/>`;
+ const cloud=(f,dx=0,dy=0)=>`<path transform="translate(${dx} ${dy})" d="M18 50h28a11 11 0 0 0 1.5-21.9A15 15 0 0 0 19 30.6 9.8 9.8 0 0 0 18 50Z" fill="${f}"/>`;
+ const drops=c=>`<g stroke="${c}" stroke-width="3.2" stroke-linecap="round"><line x1="24" y1="55" x2="21" y2="61"/><line x1="34" y1="55" x2="31" y2="61"/><line x1="44" y1="55" x2="41" y2="61"/></g>`;
+ const g={sun:sun(32,32,12,6),part:sun(24,22,9,4)+cloud('#EAF0F7',4,2),rain:cloud('#D3DEEB',0,-4)+drops('#4FA6F2'),storm:cloud('#9AA7BA',0,-4)+`<path d="M33 42h7l-5 8h6l-11 13 3-10h-6Z" fill="#F6C343"/>`+`<g stroke="#4FA6F2" stroke-width="3.2" stroke-linecap="round"><line x1="22" y1="53" x2="19" y2="59"/><line x1="47" y1="53" x2="44" y2="59"/></g>`}[k];
+ return `<svg class="wi" viewBox="0 0 64 64" aria-hidden="true">${g}</svg>`}
+const dropI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.4 0 .7.2.9.5 1.3 2 5.6 8.1 5.6 11.5a6.5 6.5 0 0 1-13 0C5.5 11.1 9.8 5 11.1 3c.2-.3.5-.5.9-.5Z"/></svg>';
+function sprayDay(d){if(!d)return['–',''];if((num(d.pop)&&d.pop>30)||(num(d.mm)&&d.mm>=0.5))return['Nie ideaal nie: reën','bad'];if(num(d.wind)&&d.wind>4)return['Te veel wind','bad'];if(num(d.wind)&&d.wind<1)return['Baie stil wind','meh'];if(!num(d.wind)&&!num(d.pop))return['Te min data','meh'];return['Goeie spuitdag','ok']}
+function heroTown(){return D.dorpe.find(t=>t.name===sel)||D.dorpe.find(t=>t.name==='Warmbad')||D.dorpe[0]}
+function hero(){if(!D)return;const t=heroTown(),ds=t.days;if(hday>=ds.length)hday=0;const d=ds[hday],[k,lab]=cond(d),sp=sprayDay(d);
+ const reg=t.grp==='my'?'My gebied':t.grp==='lim'?'Limpopo':t.prov?t.prov:'Suid-Afrika';
+ const dn=hday===0?'Vandag':hday===1?'Môre':DAGL[pd(d.date).getDay()];
+ const arr=d.wdir&&CMP[d.wdir]!=null?`<span class="arr" style="transform:rotate(${CMP[d.wdir]+180}deg)" aria-hidden="true">↑</span>`:'';
+ let rain='';const u=hday<=1?uurOf(t,hday):null;
+ if(u&&u.hours.length){const p=periods(u.hours);rain=`<div class="h-rain">${dropI}<div><b>Reën ${hday===0?'vandag':'môre'}:</b> ${p.length?p.map(x=>`${hh(x.s)}–${hh(x.e+1)} <span>(${fmm(x.mm)||'0.1'} mm)</span>`).join(', '):'geen reën per uur verwag nie'}</div></div>`}
+ const chip=(l,v,s,c='')=>`<div class="chip ${c}"><span>${l}</span><b>${v}</b><small>${s||''}</small></div>`;
+ document.getElementById('hero').innerHTML=`<div class="h-top"><div><h1 class="h-place">${esc(t.name)}</h1>${t.alias?`<p class="h-sub">(${esc(t.alias)})</p>`:''}</div><div class="h-day"><b>${esc(dn)}</b><span>${esc(lang(d.date))}</span></div></div>
+ <div class="h-main">${ico(k)}<div class="h-temp"><b>${rnd(d.max)}°</b><span>min ${rnd(d.min)}°</span></div><div class="h-cond"><b>${esc(lab)}</b>${hday>=7?'<small>Week 2 · minder seker</small>':''}${num(d.n)?`<small>Gemiddeld van ${d.n} bronne</small>`:''}</div></div>
+ <div class="h-chips">${chip('Reënkans',num(d.pop)?Math.round(d.pop)+'%':'–',d.npop?d.npop+' bronne':'')}${chip('Reën',num(d.mm)?fmm(d.mm)+' mm':'–',num(d.mm)?'':'geen mm-syfer')}${chip('Wind',num(d.wind)?d.wind+' m/s':'–',d.wdir?arr+' uit die '+esc(AFD(d.wdir)):'')}${chip('Spuit',esc(sp[0]),num(d.pred)?'sekerheid '+d.pred+'%':'',sp[1])}</div>
+ ${rain}<button class="h-map" type="button" id="hmap">Wys op die kaart →</button>`;
+ strip()}
+function strip(){const t=heroTown(),ds=t.days,mx=ds.map(d=>d.max).filter(num),mn=ds.map(d=>d.min).filter(num),lo=Math.min(...mn,...mx),hi=Math.max(...mx,...mn),sc=v=>((v-lo)/((hi-lo)||1))*100;
+ document.getElementById('strip').innerHTML=ds.map((d,i)=>{const[k]=cond(d),a=num(d.min)?sc(d.min):0,b=num(d.max)?sc(d.max):100;
+  return `${i===7?'<div class="sd-sep"><span>Week 2</span></div>':''}<button type="button" class="sd${i===hday?' on':''}${i>=7?' w2':''}" data-i="${i}" aria-pressed="${i===hday}"><span class="sd-d">${i===0?'Vandag':esc(kort(d.date))}</span>${ico(k)}<span class="sd-t"><b>${rnd(d.max)}°</b><span>${rnd(d.min)}°</span></span><span class="sd-bar"><i style="left:${a}%;right:${100-b}%"></i></span><span class="sd-p">${dropI}${num(d.pop)?Math.round(d.pop)+'%':'–'}</span></button>`}).join('');
+ const on=document.querySelector('#strip .sd.on');if(on&&hday>0)on.scrollIntoView({block:'nearest',inline:'center'})}
+document.getElementById('strip').addEventListener('click',e=>{const b=e.target.closest('.sd');if(b){hday=+b.dataset.i;hero()}});
+document.getElementById('hero').addEventListener('click',e=>{if(e.target.closest('#hmap')){const i=D.dorpe.indexOf(heroTown());showV('kaart');setDay(hday);const t=D.dorpe[i];openTown(i);fit([[t.lon-1.3,t.lat-1],[t.lon+1.3,t.lat+1]],0)}});
+function showV(v){if(!document.getElementById('v-'+v))v='oorsig';document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));
+ document.body.classList.toggle('mapmode',v==='kaart');
+ if(v==='kaart'){size();if(!mapFit){fit('my',0);mapFit=true}req()}
+ if(v==='oorsig')draw();if(v==='reen'&&tcLast)tchart(...tcLast);
+ try{localStorage.setItem('nyl-weer-view',v)}catch(e){}
+ window.scrollTo({top:0})}
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showV(b.dataset.v)});
+{let v='oorsig';try{v=localStorage.getItem('nyl-weer-view')||'oorsig'}catch(e){}showV(v)}
+
+fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{D=oldNames(j);ui();sheet();req()}).catch(()=>{document.getElementById('err').style.display='block';document.getElementById('bsub').textContent='Kon nie data laai nie'});
+loadWorld().then(f=>{if(f&&f.length){WORLD=f;buildPaths();req()}});
+setInterval(()=>fetch('data.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&D&&j.uitgereik!==D.uitgereik){D=oldNames(j);ui();sheet();if(town!=null)detail();req()}}).catch(()=>{}),15*60*1000);
+}
+</script>
+</body>
+</html>
