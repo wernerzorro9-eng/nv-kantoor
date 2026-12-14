@@ -1457,7 +1457,7 @@ function npCard(a){let c=$('npcard');if(!c){c=document.createElement('div');c.id
  c.setAttribute('aria-label',title);c.querySelector('.npx').setAttribute('aria-label',en?'Close':'Maak toe');
  const go=c.querySelector('.npgo');go.textContent='';(NPBR[sup]||[]).forEach(b=>{const img=document.querySelector('#hmgrid .hm-card img[alt="'+b+'"]');if(!img)return;const btn=document.createElement('button');btn.type='button';btn.textContent=en?'See '+b+' products':'Sien '+b+' se produkte';btn.addEventListener('click',()=>{npHide();img.closest('button').click()});go.appendChild(btn)});
  go.hidden=!go.childNodes.length;c.hidden=false}
-function npLogos(){if(window.__npLogos)return Promise.resolve();const o=window.__npLogos={};return Promise.race([Promise.all(['agricol','hygrotech','juava','kalkor','typhoon','winfert','hipro'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{o[n]=i;r()};i.onerror=r;i.src=n==='hipro'?'img/logos/hipro.png':'img/np/'+n+'.jpg?v=2'}))),new Promise(r=>setTimeout(r,6000))])}
+function npLogos(){if(window.__npLogos)return Promise.resolve();const o=window.__npLogos={};return Promise.race([Promise.all(['agricol','hygrotech','juava','kalkor','typhoon','winfert','hipro','agrilibrium','bontera','soygro','quantum'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{o[n]=i;r()};i.onerror=r;i.src=['hipro','agrilibrium','bontera','soygro','quantum'].includes(n)?'img/logos/'+n+'.png':'img/np/'+n+'.jpg?v=2'}))),new Promise(r=>setTimeout(r,6000))])}
 
 $('fmpanel').addEventListener('click',e=>{if(e.target.id==='fmpanel')closePanel()});
 
@@ -2500,7 +2500,7 @@ function build(){
  {const pad=(w,d,x,z)=>{RPADS.push({cx:x,cz:z,ux:1,uz:0,hl:w/2,hw:d/2});const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),gravM.clone());m.material.map=grav.clone();m.material.map.needsUpdate=true;m.material.map.repeat.set(w/8,d/8);m.rotation.x=-Math.PI/2;m.position.set(x,.07,z);m.receiveShadow=true;m.userData.keep=1;scene.add(m)};
   pad(62,16.5,1,26.75);pad(30,13,-59,6.5);pad(30,13,61,6.5)}
  const NP_TREES=[[-88,-31,-20,60,34],[34,88,-20,20,16],[-88,88,-55,-28,22],[-70,-38,-162,-110,8],[34,70,-162,-110,8],[44,86,24,58,12],[-203,-100,17,27,8],[-200,-104,-116,-74,14],[-80,-45,-15,58,0]],
-  NP_NOTREE=[[-76,-42,-21,14],[-46,-30,3,12],[43,79,-21,14],[38,48,3,12],[-37,-29,-35,70],[31,40,-35,70],[-37,-30,-58,-25],[19,25,-58,-25],[-29,29,-30,20],[-4,4,-60,-24],[-90,90,-35,-27]];
+  NP_NOTREE=[[-206,-97,-133,-91],[237,328,-252,-154],[97,208,-200,-150],[-206,-97,-46,17],[97,208,-16,31],[-76,-42,-21,14],[-46,-30,3,12],[43,79,-21,14],[38,48,3,12],[-37,-29,-35,70],[31,40,-35,70],[-37,-30,-58,-25],[19,25,-58,-25],[-29,29,-30,20],[-4,4,-60,-24],[-90,90,-35,-27]];
  window.__npBlocks=[[-204,81,-47,229]];
 
  // ================= NUWE PERSEEL: verskaffers rondom die oorspronklike depo =================
@@ -2702,7 +2702,7 @@ function drawLogo(c, n, x, y, w, h, pad = 0.06) { const i = LOGO[n]; if (!i) ret
 let U = 2; const PU = 1.8, MX = 220, MZ = 240;
 const W = (x0, z0, x1, z1, inset = 0.4) => ({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, w: x1 - x0 - 2 * inset, d: z1 - z0 - 2 * inset });
 const PM = (ox, oz, kx, kz, px0, py0) => r => [ox + (r[0] - px0) * kx, oz + (r[1] - py0) * kz, ox + (r[2] - px0) * kx, oz + (r[3] - py0) * kz];
-const AG = PM(-203, 82, 0.1877, 0.2846, 0, 612), TYP = PM(-203, -66, 0.1375, 0.1375, 0, 0), KAL = PM(-70, -200, 0.321, 0.321, 808, 0);
+const AG = PM(-203, 82, 0.1877, 0.2846, 0, 612), TYP = PM(-203, -90, 0.1375, 0.1375, 0, 0), KAL = PM(-70, -200, 0.321, 0.321, 808, 0);
 const P = (x1, y1, x2, y2, inset = 0.4) => W(...AG([x1, y1, x2, y2]), inset);
 const SUP = {
   'Agricol': { col: '#e8394f', info: 'go for growth · aan die groei. Saad en gewasse op die proeflande.' },
@@ -2712,6 +2712,10 @@ const SUP = {
   'Nylverspreiders': { col: '#3d4046', info: 'Die depo: die hoofgebou waar al die verskaffers se produkte verkoop word.' },
   'Hi-Pro · Juava': { col: '#1d2f6f', info: 'Honde en katte: Hi-Pro en Juava troeteldierkos, elk met sy eie winkel.' },
   'Hygrotech': { col: '#1f9a2e', info: 'Groentesaad, weidingsaad, landbouchemikalieë, kunsmis en saailingprodukte.' },
+  'Agrilibrium': { col: '#6c9c0c', info: 'Agrilibrium: plantvoeding en grondgesondheid.' },
+  'Bontera': { col: '#549c24', info: 'Bontera: organiese mikrobiese grondverbeteraars en biostimulante.' },
+  'Soygro': { col: '#0c843c', info: 'Soygro: mengaanleg waar chemikalieë en blaarvoedings gemeng en gevul word.' },
+  'Quantum': { col: '#d8262e', info: 'Quantum: \'n hoogloopspuit spuit die sojabone met Quantum se produk.' },
 };
 const A = (name, sup, r, kind, extra = {}) => ({ name, sup, kind, ...W(...r), top: 1, info: '', ...extra });
 const VEG = 'Kool, tamaties, wortels, slaai, pampoene, uie, spinasie, beet, soetrissies, aartappels, blomkool en botterskorsie, elk in 4 rye.';
@@ -2735,10 +2739,10 @@ const AREAS = [
   A('Pakhuis en versending', 'Typhoon', TYP([506, 0, 749, 313]), 'tyC', { U: 3.2, info: 'Pakhuis met laaidokke, vragmotors, \'n vurkhyser en pallette met produk.' }),
   A('Kalk hoop', 'Kalkor', KAL([808, 0, 1244, 112]), 'lime', { U: 4, info: 'Gemaalde landboukalk val van \'n radiale vervoerband op keëlvormige hope. \'n Laaigraaf laai die trokke.' }),
   A('Kalkor', 'Kalkor', KAL([913, 116, 1129, 279]), 'office', { U: 3.4, anchor: 1, sign: 'kalkor', accent: 0x6d9a1e }),
-  A('Mengaanleg', 'Winfert', [100, -150, 205, -110], 'wfA', { U: 3.6, info: 'Grondstofstoor met betonbaaie, \'n toe vervoerbandgalery na die mengtoring en \'n stofvanger.' }),
-  A('Silo\'s en ontvangs', 'Winfert', [100, -106, 150, -64], 'wfB', { U: 3.6, info: 'Vier silo\'s met \'n emmerhyser, loopbrug en \'n ontvangsput vir wipbakke.' }),
-  A('Winfert', 'Winfert', [100, -60, 160, -28], 'office', { U: 3.4, anchor: 1, sign: 'winfert', accent: 0x3c8a2a }),
-  A('Sakvulling en versending', 'Winfert', [154, -106, 205, -64], 'wfC', { U: 3.6, info: 'Sakvulpakhuis met laaidokke, pallette van 50 kg-sakke, grootsakke en \'n platbak-vragmotor.' }),
+  A('Mengaanleg', 'Winfert', [100, -195, 205, -155], 'wfA', { U: 3.6, info: 'Grondstofstoor met betonbaaie, \'n toe vervoerbandgalery na die mengtoring en \'n stofvanger.' }),
+  A('Silo\'s en ontvangs', 'Winfert', [100, -151, 150, -109], 'wfB', { U: 3.6, info: 'Vier silo\'s met \'n emmerhyser, loopbrug en \'n ontvangsput vir wipbakke.' }),
+  A('Winfert', 'Winfert', [100, -105, 160, -73], 'office', { U: 3.4, anchor: 1, sign: 'winfert', accent: 0x3c8a2a }),
+  A('Sakvulling en versending', 'Winfert', [154, -151, 205, -109], 'wfC', { U: 3.6, info: 'Sakvulpakhuis met laaidokke, pallette van 50 kg-sakke, grootsakke en \'n platbak-vragmotor.' }),
   A('Nylverspreiders', 'Nylverspreiders', [-24, -20, 24, 18], 'depo', { anchor: 1 }),
   A('Hi-Pro · Juava', 'Hi-Pro · Juava', [-24, 35, 26, 59], 'pets', { U: 3, anchor: 1, detail: 'Honde en Katte' }),
   A('Chemiese fasiliteit', 'Hygrotech', [100, 187, 150, 228], 'chemstore', { U: 3.4, info: 'Chemiese stoor: gebunde vloer, rakke met dromme, IBC-houers en gevaartekens.' }),
@@ -2748,10 +2752,14 @@ const AREAS = [
   A('Groentetuin ', 'Hygrotech', [154, 187, 205, 228], 'veg', { info: VEG }),
 ];
 AREAS.push(
-  A('Typhoon werf', 'Typhoon', [-203, -20, -100, 14], 'yard', { U: 3.2, anchor: 1, logo: 'typhoon', accent: 0x1d4fa8 }),
+  A('Bontera', 'Bontera', [-203, -43, -100, 14], 'office', { U: 3.2, anchor: 1, sign: 'bontera', accent: 0x549c24 }),
+  A('Agrilibrium', 'Agrilibrium', [100, -13, 205, 28], 'office', { U: 3.4, anchor: 1, sign: 'agrilibrium', accent: 0x6c9c0c }),
+  A('Soygro', 'Soygro', [-203, -130, -100, -94], 'soygro', { U: 3.2, anchor: 1, info: 'Mengaanleg met \'n mengtoring, mengvate, opgaartenks, pyprakke en IBC-houers.' }),
+  A('Quantum sojas', 'Quantum', [240, -249, 325, -171], 'field', { U: 3.5, col: 0x47862f, info: 'Sojabone wat met \'n hoogloopspuit gespuit word.' }),
+  A('Quantum', 'Quantum', [240, -169, 325, -157], 'qboard', { U: 3.4, anchor: 1 }),
   A('Kalkor werf', 'Kalkor', [-70, -106, 70, -77], 'yard', { U: 3.6, anchor: 1, logo: 'kalkor', accent: 0x6d9a1e }),
-  A('Winfert werf', 'Winfert', [100, -24, 205, 28], 'yard', { U: 3.6, anchor: 1, logo: 'winfert', accent: 0x3c8a2a }),
-  A('Winfert laaiwerf', 'Winfert', [164, -60, 205, -28], 'yard', { U: 3.6, anchor: 1, logo: 'winfert', accent: 0x3c8a2a }),
+  A('Winfert werf', 'Winfert', [100, -69, 205, -17], 'yard', { U: 3.6, anchor: 1, logo: 'winfert', accent: 0x3c8a2a }),
+  A('Winfert laaiwerf', 'Winfert', [164, -105, 205, -73], 'yard', { U: 3.6, anchor: 1, logo: 'winfert', accent: 0x3c8a2a }),
   A('Hygrotech werf', 'Hygrotech', [100, 154, 164, 183], 'yard', { U: 3.4, anchor: 1, logo: 'hygrotech', accent: 0x1f9a2e }));
 const F = Object.fromEntries(AREAS.map(a => [a.name, a]));
 // ---------- textures ----------
@@ -3000,6 +3008,36 @@ function plant(f, geos, o) {
   f.top = o.top * PU * gs + 0.2;
 }
 plant(F['Sojabone'], [soy()], { row: 0.2, step: 0.13, top: 0.35, sway: 0.4, cols: [0x3f7a2c, 0x4b8a33, 0x6b4a2b] });
+plant(F['Quantum sojas'], [soy()], { row: 0.2, step: 0.13, top: 0.35, sway: 0.4, cols: [0x3f7a2c, 0x4b8a33, 0x6b4a2b] });
+// hoogloopspuit wat oor die sojas ry en spuit
+{ const f = F['Quantum sojas'], S = 3.5, sp = new THREE.Group(); sp.scale.setScalar(S); scene.add(sp);
+  const red = M(0xd8262e, { rough: 0.45 }), dk = MET(0x2a2c2f), wh = M(0xf4f4f4, { rough: 0.4 });
+  for (const sx of [-1.25, 1.25]) for (const sz of [-1.5, 1.5]) {
+    box(0.14, 1.45, 0.14, dk, sx, 0.55, sz, sp);
+    const wl = put(new THREE.CylinderGeometry(0.58, 0.58, 0.2, 20), M(0x1b1b1b, { rough: 0.9 }), sx, 0.58, sz, sp); wl.rotation.z = Math.PI / 2;
+    put(new THREE.CylinderGeometry(0.3, 0.3, 0.22, 14), MET(0xbfc3c7), sx, 0.58, sz, sp).rotation.z = Math.PI / 2;
+  }
+  for (const sz of [-1.5, 1.5]) box(2.64, 0.16, 0.22, dk, 0, 1.95, sz, sp);
+  box(0.7, 0.3, 4.3, red, 0, 2.0, 0, sp, { r: 0.06 });
+  box(1.15, 0.95, 1.05, red, 0, 2.3, 1.75, sp, { r: 0.08 });
+  box(1.17, 0.55, 0.9, GLASS, 0, 2.62, 1.8, sp, { sh: false });
+  const tk = put(new THREE.CylinderGeometry(0.62, 0.62, 1.9, 22), wh, 0, 2.95, -0.25, sp); tk.rotation.x = Math.PI / 2;
+  box(1.0, 0.5, 0.7, red, 0, 2.3, -1.6, sp);
+  // spuitboom agter met spuitkoppies en 'n fyn sproei
+  const BW2 = 10.5, by = 1.25, bz = -2.35;
+  box(BW2, 0.1, 0.1, MET(0x9aa0a6), 0, by, bz, sp); box(BW2 * 0.96, 0.06, 0.06, MET(0x9aa0a6), 0, by + 0.32, bz, sp);
+  for (let x = -BW2 / 2; x <= BW2 / 2 + 0.01; x += 0.75) box(0.05, 0.32, 0.05, MET(0x9aa0a6), x, by, bz, sp, { sh: false });
+  box(0.12, 0.8, 0.12, dk, 0, by, bz + 0.3, sp);
+  const mist = new THREE.MeshBasicMaterial({ color: 0xe8f4ff, transparent: true, opacity: 0.28, depthWrite: false });
+  const cone = new THREE.ConeGeometry(0.32, 1.0, 10, 1, true);
+  for (let x = -BW2 / 2 + 0.2; x <= BW2 / 2; x += 0.5) put(cone, mist, x, by - 0.5, bz, sp, false);
+  const z0 = f.z - f.d / 2 + 4 * S, z1 = f.z + f.d / 2 - 4 * S, lanes = [-1, 0, 1].map(k => f.x + k * Math.min(f.w / 3, BW2 * S));
+  let lane = 0, dir = 1, z = z0;
+  sp.position.set(lanes[0], 0.12, z0);
+  tick.push(dt => { z += dir * dt * 5; if (z > z1 || z < z0) { z = Math.max(z0, Math.min(z1, z)); dir = -dir; lane = (lane + 1) % lanes.length; }
+    sp.position.x += (lanes[lane] - sp.position.x) * Math.min(1, dt * 1.5); sp.position.z = z;
+    const ry = dir > 0 ? 0 : Math.PI; sp.rotation.y += (ry - sp.rotation.y) * Math.min(1, dt * 3); });
+}
 plant(F['Koring'], [wheat()], { row: 0.1, step: 0.075, top: 0.5, sway: 0.9, cols: [0xd3a848, 0xe0b95a, 0xc8a24a] });
 plant(F['Hawer'], [oats()], { row: 0.11, step: 0.085, top: 0.55, sway: 0.9, cols: [0xb9bd7a, 0xd8d49a, 0xa9b56a] });
 plant(F['Lusern'], [lucerne()], { row: 0.13, step: 0.11, top: 0.3, sway: 0.5, cols: [0x4f9a3a, 0x8a5fc8, 0x3f8a34] });
@@ -3354,7 +3392,7 @@ function hq(a, logo, acc, o = {}) {
   const { g, w, d } = site(a, o.ground || CONC);
   const SH = 1.45, bw = Math.min(w * 0.58, 9.5), bd = Math.min(d * 0.36, 4.0), bx = -w / 2 + bw / 2 + 0.7, bz = -d / 2 + bd / 2 + 0.7, fz = bz + bd / 2;
   const wall = M(0xf1efe9, { rough: 0.6 }), dark = M(0x3b3f44, { rough: 0.5 });
-  const tx = bx + bw / 2 - 1.0, BWd = Math.min(bw * 1.3, 12), bcx = -w / 2 + BWd / 2 + 0.6;
+  const tx = bx + bw / 2 - 1.0, BWd = Math.min(40.8 / U, w - 1.2), bcx = -w / 2 + BWd / 2 + 0.6;
   const bTop = logoBoard(logo, acc, bcx, bz + 0.3, BWd, g);
   // pakhuisvleuel met rolluike
   const wx0 = Math.max(bx + bw / 2, bcx + BWd / 2 + 0.4) + 0.6, ww = Math.min(w / 2 - 0.6 - wx0, 7.5);
@@ -3391,6 +3429,31 @@ hq(F['Kalkor'], 'kalkor', 0x6d9a1e);
 hq(F['Winfert'], 'winfert', 0x3c8a2a, { noWing: 1 });
 hq(F['Hygrotech'], 'hygrotech', 0x1f9a2e);
 hq(F['Agricol'], 'agricol', 0xe8394f);
+hq(F['Bontera'], 'bontera', 0x549c24); hq(F['Agrilibrium'], 'agrilibrium', 0x6c9c0c);
+// Soygro: groot bord + mengaanleg vir chemikalieë
+{ const SG = 0x0c843c, a = F['Soygro'], { g, w, d } = site(a);
+  const BWd = Math.min(40.8 / U, w * 0.45), bTop = logoBoard('soygro', SG, -w / 2 + BWd / 2 + 0.6, -d / 2 + 1.4, BWd, g);
+  const x0 = -w / 2 + BWd + 1.8, fw = w / 2 - 0.6 - x0, hw = Math.min(7.5, fw * 0.45), hd = Math.min(6, d - 3.2), hx = x0 + hw / 2, hz = -d / 2 + hd / 2 + 0.6;
+  industrialHall(hw, 4.4, hd, hx, hz, g, SG);
+  panel(signTex(LB('soygro')), 3.2, 1.6, hx, 2.9, hz + hd / 2 + 0.03, g);
+  rollerDoor(1.4, 2.2, hx - hw / 4, hz + hd / 2 + 0.03, g); rollerDoor(1.4, 2.2, hx + hw / 4, hz + hd / 2 + 0.03, g);
+  const fx = hx + hw / 2 + 2.2, fz = -d / 2 + 2.2;
+  steelFrame(fx, fz, 2.6, 2.6, [2.0, 4.0, 6.0], g, SG);
+  vessel(fx - 0.6, 2.4, fz, 0.6, 1.2, g); vessel(fx + 0.6, 4.4, fz, 0.55, 1.1, g); vessel(fx - 0.5, 6.3, fz + 0.3, 0.4, 0.9, g);
+  pipeRun(hx + hw / 2, fz, fx - 1.3, fz, 3.0, g);
+  const tn = Math.max(2, Math.min(5, Math.floor((w / 2 - 0.8 - (fx + 1.8)) / 1.7)));
+  for (let i = 0; i < tn; i++) tank(0.65, 3.0, fx + 2.6 + i * 1.7, fz, g, i % 2 ? 0xe9ecef : 0xd8e6dc);
+  if (tn) pipeRun(fx + 1.3, fz + 1.0, fx + 2.6 + (tn - 1) * 1.7, fz + 1.0, 2.6, g);
+  for (let i = 0; i < 6; i++) ibc(x0 + 0.6 + (i % 3) * 1.05, d / 2 - 0.9 - Math.floor(i / 3) * 1.05, g);
+  for (let i = 0; i < 3; i++) drums(x0 + 4.2 + i * 1.1, d / 2 - 0.9, g, [SG, 0xf2d21b, SG][i]);
+  forklift(x0 + 7.8, d / 2 - 1.6, 0.6, g);
+  a.top = (Math.max(bTop, 7) + 0.6) * U;
+}
+// Quantum: groot bord langs die sojaland
+{ const a = F['Quantum'], { g, w, d } = site(a);
+  const bTop = logoBoard('quantum', 0xd8262e, 0, -0.4, Math.min(40.8 / U, w - 1.2), g);
+  a.top = (bTop + 0.6) * U;
+}
 // Weidings: dieselfde beeste as die ou plaas se voerkraal (dieselfde skaal en grafika)
 { const f = F['Weidings'], camp = { x: f.x, z: f.z, w: f.w + 4, d: f.d + 4 }; for (let i = 0; i < 6; i++) { const c = makeCow(); c.position.set(f.x + R(-0.4, 0.4) * f.w, 0, f.z + R(-0.4, 0.4) * f.d); c.rotation.y = R(0, 6.28); c.userData.keep = 1; npRoot.parent.add(c); wander(c, camp, 1.1); } }
 
