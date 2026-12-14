@@ -1,12 +1,12 @@
 // Kantoor: werk sonder sein – bladsy eers van die net (3,5 s), anders uit die stoor; prente uit die stoor
-const C = 'kantoor-v2';
+const C = 'kantoor-v3';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.add('./')).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('kantoor-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 const isPage = r => r.mode === 'navigate' || /\.(html|json)$/.test(new URL(r.url).pathname);
 async function netFirst(r) {
   const c = await caches.open(C);
   try {
-    const res = await Promise.race([fetch(r), new Promise((_, j) => setTimeout(j, 3500))]);
+    const res = await Promise.race([fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }), new Promise((_, j) => setTimeout(j, 3500))]);
     if (res && res.ok) c.put(r, res.clone());
     return res;
   } catch (e) {
