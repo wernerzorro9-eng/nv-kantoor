@@ -1378,7 +1378,7 @@ lock();
 new MutationObserver(()=>{lock();if(built&&!home.hidden&&!farm.hidden)start()}).observe(home,{attributes:true,attributeFilter:['hidden']});
 function loadJS(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function openFarm(){farm.hidden=false;texts();$('fmhint').style.opacity=1;setTimeout(()=>{$('fmhint').style.opacity=0},8000);
- if(built){start();return}
+ if(built){frontView();start();return}
  if(loading)return;loading=true;
  try{if(!window.THREE)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
   if(!THREE.OrbitControls)await loadJS('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js');
@@ -1463,6 +1463,7 @@ $('fmpanel').addEventListener('click',e=>{if(e.target.id==='fmpanel')closePanel(
 
 // ---------- 3D ----------
 let renderer,scene,camera,controls,clock,tmp,tick=[],picks=[];
+function frontView(){const W=farm.clientWidth||innerWidth,H=farm.clientHeight||innerHeight,k=W/H<1?1.7:1;camera.position.set(0,150*k,240*k);if(controls){controls.target.set(0,6,-6);controls.update()}}
 function start(){if(running||!built)return;running=true;clock.getDelta();resize();requestAnimationFrame(loop)}
 function resize(){if(!renderer)return;const w=farm.clientWidth,h=farm.clientHeight;FW=w;FH=h;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 window.addEventListener('resize',resize);
@@ -1488,8 +1489,8 @@ function build(){
  renderer.outputEncoding=THREE.LinearEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;PF.init();
  farm.insertBefore(renderer.domElement,$('fmlabels'));
  scene=new THREE.Scene();scene.background=new THREE.Color(0xd7e8ef);scene.fog=new THREE.Fog(0xd2e3e8,260,900);
- camera=new THREE.PerspectiveCamera(42,W/H,1,2600);{const k=W/H<1?1.7:1;camera.position.set(125*k,145*k,205*k)}
- controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(0,6,0);controls.enableDamping=true;controls.dampingFactor=.1;controls.addEventListener('start',()=>{PF.busy=true});controls.addEventListener('end',()=>{clearTimeout(PF._bt);PF._bt=setTimeout(()=>{PF.busy=false;PF.force=true},350)});controls.enablePan=true;controls.enableZoom=false;controls.screenSpacePanning=false;controls.panSpeed=1.2;
+ camera=new THREE.PerspectiveCamera(42,W/H,1,2600);
+ controls=new THREE.OrbitControls(camera,renderer.domElement);frontView();controls.enableDamping=true;controls.dampingFactor=.1;controls.addEventListener('start',()=>{PF.busy=true});controls.addEventListener('end',()=>{clearTimeout(PF._bt);PF._bt=setTimeout(()=>{PF.busy=false;PF.force=true},350)});controls.enablePan=true;controls.enableZoom=false;controls.screenSpacePanning=false;controls.panSpeed=1.2;
  controls.minDistance=22;controls.maxDistance=400;controls.minPolarAngle=.3;controls.maxPolarAngle=1.22;controls.rotateSpeed=.8;
  controls.enableRotate=false;controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN};controls.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.PAN,RIGHT:THREE.MOUSE.PAN};
  controls.addEventListener('change',()=>{const g=controls.target;const cx=Math.max(-215,Math.min(330,g.x)),cz=Math.max(-395,Math.min(240,g.z));if(cx!==g.x||cz!==g.z){camera.position.x+=cx-g.x;camera.position.z+=cz-g.z;g.x=cx;g.z=cz}});
@@ -3260,7 +3261,7 @@ function cow(coat, bounds) {
     box(1.1, 0.08, 0.9, M(acc), x + bw * 0.3, 2.05, bz + bd / 2 + 0.45, g);
     for (let i = 0; i < 2; i++) { const px = x - bw / 2 + 0.6 + i * 1.0, pz = bz + bd / 2 + 0.8; pallet(px, pz, g); for (let k = 0; k < 4; k++) box(0.8, 0.16, 0.5, M([acc, 0xf39a1e, 0xffffff, acc][k], { rough: 0.7 }), px, 0.12 + k * 0.16, pz, g, { r: 0.05 }); }
   };
-  const pbw = Math.min(bw * 0.92, 7);
+  const pbw = Math.min(bw * 0.98, 9.5);
   const ptop = Math.max(logoBoard('hipro', 0x1d2f6f, -w / 4, bz + 0.3, pbw, g), logoBoard('juava', 0x6a2c8f, w / 4, bz + 0.3, pbw, g));
   // pet yard with a hedge, kennels, bowls and agility jumps
   const yz = d / 2 - 1.9, yw = w - 1.2, yd = 3.0;
@@ -3339,14 +3340,11 @@ function logoBoard(logo, acc, x, z, BW, p, ry = 0) {
   const draw = (c, W, H) => { c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); if (!drawLogo(c, logo, 0, 0, W, H, 0.07) && BRAND[logo]) { c.save(); c.scale(W / 1024, H / 512); BRAND[logo](c, 1024, 512); c.restore(); } };
   const tex = signTex(draw, 2048, 1024);
   // fondamente en twee stewige pale
-  for (const lx of [-BW * 0.3, BW * 0.3]) { box(0.9, 0.25, 0.9, M(0xbdb8ad, { rough: 0.9 }), lx, 0, 0, s); box(0.38, LEG + BH * 0.55, 0.38, steel, lx, 0.25, 0, s); }
+  for (const lx of [-BW * 0.3, BW * 0.3]) { box(0.9, 0.25, 0.9, M(0xbdb8ad, { rough: 0.9 }), lx, 0, 0, s); box(0.3, LEG - 0.1, 0.3, steel, lx, 0.25, 0, s); }
   // raam in die verskaffer se kleur, wit vlak met die logo voor en agter
   box(BW + 0.36, BH + 0.36, D, M(acc, { rough: 0.45 }), 0, LEG + 0.25 - 0.18, 0, s, { r: 0.05 });
   panel(tex, BW, BH, 0, LEG + 0.25 + BH / 2, D / 2 + 0.012, s);
   panel(tex, BW, BH, 0, LEG + 0.25 + BH / 2, -D / 2 - 0.012, s, Math.PI);
-  box(BW + 0.5, 0.12, D + 0.24, steel, 0, LEG + 0.25 + BH + 0.18, 0, s);
-  // ligte bo-op wat die bord belig
-  for (let i = 0; i < 3; i++) { const lx = (i - 1) * BW * 0.33; box(0.06, 0.06, 0.7, steel, lx, LEG + 0.25 + BH + 0.2, 0.45, s, { sh: false }); box(0.34, 0.14, 0.2, MET(0x3a3d41), lx, LEG + 0.25 + BH + 0.12, 0.82, s, { sh: false }); }
   // netjiese plantbak met struike aan die voet
   box(BW * 0.9, 0.35, 1.1, M(0x8b8478, { rough: 0.9 }), 0, 0, 0.9, s);
   for (let k = 0; k < Math.floor(BW * 0.9 / 0.55); k++) shrub(-BW * 0.43 + 0.3 + k * 0.55, 0.9, s, 0.26, [0x3f7a2a, 0x4d8f35][k % 2]).position.y += 0.35;
@@ -3356,10 +3354,10 @@ function hq(a, logo, acc, o = {}) {
   const { g, w, d } = site(a, o.ground || CONC);
   const SH = 1.45, bw = Math.min(w * 0.58, 9.5), bd = Math.min(d * 0.36, 4.0), bx = -w / 2 + bw / 2 + 0.7, bz = -d / 2 + bd / 2 + 0.7, fz = bz + bd / 2;
   const wall = M(0xf1efe9, { rough: 0.6 }), dark = M(0x3b3f44, { rough: 0.5 });
-  const tx = bx + bw / 2 - 1.0, BWd = Math.min(bw * 0.95, 8.5);
-  const bTop = logoBoard(logo, acc, bx, bz + 0.3, BWd, g);
+  const tx = bx + bw / 2 - 1.0, BWd = Math.min(bw * 1.3, 12), bcx = -w / 2 + BWd / 2 + 0.6;
+  const bTop = logoBoard(logo, acc, bcx, bz + 0.3, BWd, g);
   // pakhuisvleuel met rolluike
-  const wx0 = bx + bw / 2 + 0.6, ww = Math.min(w / 2 - 0.6 - wx0, 7.5);
+  const wx0 = Math.max(bx + bw / 2, bcx + BWd / 2 + 0.4) + 0.6, ww = Math.min(w / 2 - 0.6 - wx0, 7.5);
   if (ww > 2.5 && !o.noWing) {
     const wd = Math.min(d * 0.48, 5.5), wxc = wx0 + ww / 2, wzc = -d / 2 + wd / 2 + 0.7, wh = 2.2;
     box(ww + 0.3, 0.1, wd + 0.3, M(0xa8a49a), wxc, 0, wzc, g);
