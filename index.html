@@ -3515,4 +3515,19 @@ window.__npAreas = AREAS; window.__LODS = LODS;
  texts()}
 }
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){})});</script></body></html>
+<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){})});</script><style>#fsbtn{position:fixed;right:14px;bottom:14px;z-index:99999;display:none;background:#1f3a0c;color:#fff;border:2px solid #f08a24;border-radius:10px;padding:10px 16px;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}</style>
+<button id="fsbtn" type="button">&#x26F6; Volskerm</button>
+<script>(function(){
+// Volskerm vir die aanbiedingskerm: net as dit as app geinstalleer is. Druk ESC om uit te gaan.
+var app=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: window-controls-overlay)').matches;
+if(!app||!document.documentElement.requestFullscreen)return;
+var b=document.getElementById('fsbtn'),eers=true;
+function aan(){if(!document.fullscreenElement)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(function(){});}
+function wys(){b.style.display=document.fullscreenElement?'none':'block';}
+document.addEventListener('fullscreenchange',wys);
+function eersteKeer(){if(eers){eers=false;aan();}}
+addEventListener('pointerdown',eersteKeer,true);
+addEventListener('keydown',function(e){if(e.key!=='Escape')eersteKeer();},true);
+b.addEventListener('click',function(e){e.stopPropagation();aan();});
+wys();
+})();</script></body></html>
