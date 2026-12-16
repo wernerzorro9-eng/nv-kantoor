@@ -469,13 +469,15 @@ kunsmisprogramme</span></button><button type="button" class="tlcard" id="tlmk"><
   var SIDX={},SLOAD={};
   function loadIdx(L){try{hlLoad()}catch(e){}if(SIDX[L]||SLOAD[L])return;SLOAD[L]=1;try{fetch('search-'+L+'.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(a){a.forEach(function(r){r[5]=nz(r[4])});SIDX[L]=a;if(inSearch)render();if(window.hsRender)window.hsRender()}).catch(function(){SLOAD[L]=0})}catch(e){SLOAD[L]=0}}
   function fold(s){s=(s||'').toLowerCase();try{s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'')}catch(e){}return s}
-  function txtSection(box,th,term){
+  function txtSection(box,th,term){if(th.smart){smartSection(box,th);return}
     var sec=el('section','group txthits');var hh=el('h2',null,lang==='af'?'Gevind in die inligting op die eenbladsye':'Found in the information on the one-pagers');hh.appendChild(el('span',null,String(th.length)));sec.appendChild(hh);
     var list2=th.map(function(h){h.x._crop=h.c;h.x._key=h.K;return h.x}).filter(function(x){return x.k==='img'});
     var g2=el('div','list');
     th.forEach(function(h){h.x._spg=h.pi;h.x._m=(h.x.p&&h.x.p.length>1&&brandOf(h.K)==='hy')?pretty(h.x.p[h.pi]):null;var c=tab(h.x,h.c,h.K,true,list2);var sn=el('span','snip');snipInto(sn,h.txt,h.st||term);var nm=c.querySelector('.name');(nm||c).appendChild(sn);g2.appendChild(c)});
     sec.appendChild(g2);box.appendChild(sec)}
   function txtHits(term,hits,order){
+    if(SMC.test(term)){var sm=smartHits(term,order);if(sm)return sm}var _th=txtHits0(term,hits,order);if(!_th.length&&!hits.length&&/\s/.test(term.trim())){var sm2=smartHits(term,order);if(sm2&&sm2.length)return sm2}return _th}
+  function txtHits0(term,hits,order){
     var t=nz(term),L=lang,A=SIDX[L];if(t.length<3)return[];if(!A){loadIdx(L);return[]}var r0=txtFind(A,t,hits,order);var O=L==='af'?'en':'af';if(!SIDX[O]){loadIdx(O);return r0}var r1=txtFind(SIDX[O],t,hits,order.map(function(k){return k.replace(/(^|_)(af|en)$/,function(m,a){return a+O})}));if(!HLD){hlLoad();return r0.length?r0:r1}return hlCross(r0,r1)}
   function txtFind(A,t,hits,order){
     var seen=[];hits.forEach(function(h){seen.push(h[0])});
@@ -639,8 +641,8 @@ kunsmisprogramme</span></button><button type="button" class="tlcard" id="tlmk"><
   var hlTok=0;
   function hlClear(){hlTok++;var o=document.getElementById('vhl');if(o)o.remove();var c=document.getElementById('vhlc');if(c)c.remove()}
   function hlSync(){var o=document.getElementById('vhl');if(!o)return;o.style.left=vimg.offsetLeft+'px';o.style.top=vimg.offsetTop+'px';o.style.width=vimg.offsetWidth+'px';o.style.height=vimg.offsetHeight+'px';o.style.transition=vimg.style.transition;o.style.transform=vimg.style.transform}
-  function hlShow(v){hlClear();var t=nz(V._hlq||'');if(t.length<3||!v)return;var my=hlTok;
-    var go=function(){if(my!==hlTok||V.hidden)return;var ik=hlItemKey(v.it);if(!ik)return;var r=hlFor(ik+'|'+(v.pg-1),t);if(!r)return;
+  function hlShow(v){hlClear();var t=nz(V._hlq||''),smq=SMART&&SMART.q===(V._hlq||'').trim().toLowerCase()?SMART:null;if((t.length<3&&!smq)||!v)return;var my=hlTok;
+    var go=function(){if(my!==hlTok||V.hidden)return;var ik=hlItemKey(v.it);if(!ik)return;var pk=ik+'|'+(v.pg-1),r=null;if(smq){if(!smq.k[pk])return;var bx=[],ch=null;smq.k[pk].forEach(function(list){var got=false;list.forEach(function(tt){var f=hlFind(pk,tt);if(f.length){bx=bx.concat(f);got=true}});if(!got)list.some(function(tt){var tr=hlTrans(pk,tt);if(tr){bx=bx.concat(tr.boxes);ch=ch||tr;return true}})});r=bx.length?{boxes:bx,from:ch&&ch.from,to:ch&&ch.to}:null}else r=hlFor(pk,t);if(!r)return;
       var wait=function(){if(my!==hlTok||V.hidden)return;if(!vimg.complete||!vimg.naturalWidth||!vimg.offsetWidth){setTimeout(wait,120);return}
         var par=vimg.parentNode;if(getComputedStyle(par).position==='static')par.style.position='relative';
         var o=document.createElement('div');o.id='vhl';o.setAttribute('aria-hidden','true');
@@ -653,6 +655,86 @@ kunsmisprogramme</span></button><button type="button" class="tlcard" id="tlmk"><
       setTimeout(wait,60)};
     if(HLD)go();else hlLoad().then(go).catch(function(){})}
   (function(){var s=document.createElement('style');s.textContent='#vhl{position:absolute;pointer-events:none;z-index:3;transform-origin:50% 50%}#vhl i{position:absolute;display:block;border-radius:6px;background:rgba(255,214,0,.5);box-shadow:0 0 0 2px #ff6a06,0 0 14px 4px rgba(255,138,61,.75);mix-blend-mode:multiply;opacity:0;transition:opacity 1s ease}#vhl.on i{opacity:1;transition:opacity .25s ease;animation:vhlp .9s ease 2}#vhl.off i{opacity:0}@keyframes vhlp{50%{box-shadow:0 0 0 3px #ff6a06,0 0 22px 8px rgba(255,138,61,.95)}}#vhlc{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:6;pointer-events:none;background:rgba(18,26,12,.92);color:#fff;border:1.5px solid #ff6a06;border-radius:999px;padding:7px 14px;font:700 14px Inter,Arial,sans-serif;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity 1s ease}#vhlc.on{opacity:1;transition:opacity .25s ease}';document.head.appendChild(s)})();
+  // ---- slim soek: "insekdoder op pepper" = one-pagers wat albei noem (Afrikaans + Engels, met sinonieme)
+  var SMW=[
+    {t:['insekdoder','insektedoder','insecticide','insekdodend','insekte','insect','insek'],s:['insekdoder','insektedoder','insecticide','insekdodend'],af:'insekdoder',en:'insecticide'},
+    {t:['swamdoder','fungisied','fungicide','swam','fungus'],s:['swamdoder','fungisied','fungicide','swamdodend'],af:'swamdoder',en:'fungicide'},
+    {t:['onkruiddoder','herbisied','herbicide','onkruid','weed','weedkiller'],s:['onkruiddoder','herbisied','herbicide','onkruidbeheer','weedcontrol'],af:'onkruiddoder',en:'herbicide'},
+    {t:['mytdoder','akarisied','acaricide','miticide','myt','mite','rooispinnekop','redspider'],s:['mytdoder','akarisied','acaricide','miticide','myte','mites','rooispinnekop','redspider'],af:'mytdoder',en:'acaricide'},
+    {t:['nematisied','nematicide','aalwurm','nematode'],s:['nematisied','nematicide','aalwurm','nematode'],af:'aalwurmdoder',en:'nematicide'},
+    {t:['blaarvoeding','blaarvoed','foliar','foliarfeed','blaarbespuiting'],s:['blaarvoeding','blaarvoed','foliar','blaarbespuiting','blaartoediening'],af:'blaarvoeding',en:'foliar feed'},
+    {t:['kunsmis','fertiliser','fertilizer','bemesting'],s:['kunsmis','fertiliser','fertilizer','bemesting'],af:'kunsmis',en:'fertiliser'},
+    {t:['byvoegmiddel','adjuvant','benatter','wetter','surfactant','klewer','sticker'],s:['byvoegmiddel','adjuvant','benatter','wetter','surfactant','benattingsmiddel'],af:'byvoegmiddel',en:'adjuvant'},
+    {t:['biostimulant','biostimulante','biostimulants'],s:['biostimulant'],af:'biostimulant',en:'biostimulant'},
+    {t:['peper','pepers','pepper','peppers','rissie','rissies','soetrissie','brandrissie','paprika','chilli','chili','capsicum'],s:['peper','pepper','rissie','paprika','chilli','chili','capsicum','vrugtegroente','fruitingveg'],w:['groente','vegetable'],af:'pepers, soetrissie, brandrissie, paprika, vrugtegroente',en:'peppers, chilli, paprika, fruiting vegetables'},
+    {t:['tamatie','tamaties','tomato','tomatoes'],s:['tamatie','tomato','vrugtegroente','fruitingveg'],w:['groente','vegetable'],af:'tamaties, vrugtegroente',en:'tomatoes, fruiting vegetables'},
+    {t:['eiervrug','brinjal','eggplant','aubergine'],s:['eiervrug','brinjal','eggplant','vrugtegroente','fruitingveg'],w:['groente','vegetable'],af:'eiervrug, vrugtegroente',en:'brinjal, fruiting vegetables'},
+    {t:['aartappel','aartappels','potato','potatoes'],s:['aartappel','potato'],w:['groente','vegetable'],af:'aartappels',en:'potatoes'},
+    {t:['ui','uie','onion','onions'],s:['onion','bolgroente','bulbveg'],w:['groente','vegetable'],af:'uie, bolgroente',en:'onions, bulb vegetables'},
+    {t:['kool','cabbage','brassica','blomkool','cauliflower','broccoli'],s:['cabbage','brassica','blomkool','cauliflower','broccoli','koolgewas','kruisblom','koolkop'],w:['groente','vegetable'],af:'kool, blomkool, broccoli, koolgewasse',en:'cabbage, cauliflower, brassicas'},
+    {t:['slaai','lettuce','blaargroente','leafyveg','spinasie','spinach'],s:['slaai','lettuce','blaargroente','leafyveg','spinasie','spinach'],w:['groente','vegetable'],af:'slaai, blaargroente, spinasie',en:'lettuce, leafy vegetables'},
+    {t:['komkommer','cucumber','pampoen','pumpkin','spanspek','waatlemoen','melon','cucurbit','murgpampoen','marrow','butternut'],s:['komkommer','cucumber','pampoen','pumpkin','spanspek','waatlemoen','melon','cucurbit','murgpampoen','marrow','butternut','komkommergewas'],w:['groente','vegetable'],af:'komkommers, pampoene, spanspek, waatlemoen',en:'cucurbits, melons, pumpkins'},
+    {t:['boontjie','boontjies','bean','beans','groenboontjie'],s:['boontjie','bean','peulgewas','legume'],af:'boontjies, peulgewasse',en:'beans, legumes'},
+    {t:['mielie','mielies','maize','corn','mielie'],s:['mielie','maize','graangewas','grain'],af:'mielies',en:'maize'},
+    {t:['koring','wheat','gars','barley','hawer','oats','kleingraan','smallgrain'],s:['koring','wheat','gars','barley','hawer','oats','kleingraan','smallgrain'],af:'koring, gars, hawer, kleingraan',en:'wheat, barley, oats, small grains'},
+    {t:['soja','sojabone','sojaboon','soy','soybean','soybeans','soya'],s:['soja','soybean','soya','peulgewas','legume'],af:'sojabone, peulgewasse',en:'soybeans, legumes'},
+    {t:['grondboontjie','grondbone','groundnut','peanut','peanuts'],s:['grondbo','groundnut','peanut'],af:'grondbone',en:'groundnuts'},
+    {t:['sonneblom','sonneblomme','sunflower','sunflowers'],s:['sonneblom','sunflower'],af:'sonneblomme',en:'sunflowers'},
+    {t:['sitrus','citrus','lemoen','lemoene','orange','oranges','suurlemoen','lemon','nartjie','mandarin'],s:['sitrus','citrus','lemoen','orange','nartjie','mandarin'],af:'sitrus, lemoene, suurlemoene, nartjies',en:'citrus'},
+    {t:['druif','druiwe','grape','grapes','wingerd','vineyard'],s:['druiwe','druif','grape','wingerd','vineyard'],af:'druiwe, wingerde',en:'grapes, vineyards'},
+    {t:['avokado','avocado','avo'],s:['avokado','avocado'],af:'avokado',en:'avocado'},
+    {t:['mango','mangos','mango\'s'],s:['mango'],af:'mango',en:'mango'},
+    {t:['makadamia','macadamia','pekan','pecan','neute','nuts'],s:['makadamia','macadamia','pekan','pecan','neut','nuts'],af:'makadamia, pekanneute',en:'macadamia, pecan'},
+    {t:['appel','appels','apple','apples','peer','pere','pear','pears','sagtevrugte','pomefruit'],s:['apple','kernvrug','pomefruit'],af:'appels, pere',en:'apples, pears'},
+    {t:['perske','perskes','peach','peaches','pruim','plum','appelkoos','apricot','steenvrugte','stonefruit'],s:['perske','peach','pruim','plum','appelkoos','apricot','steenvrug','stonefruit'],af:'perskes, pruime, appelkose',en:'stone fruit'},
+    {t:['lusern','lucerne','alfalfa'],s:['lusern','lucerne','alfalfa'],af:'lusern',en:'lucerne'},
+    {t:['weiding','weidings','pasture','pastures','gras','grass'],s:['weiding','pasture','weigras','grasweiding'],af:'weidings',en:'pastures'},
+    {t:['suikerriet','sugarcane'],s:['suikerriet','sugarcane'],af:'suikerriet',en:'sugarcane'},
+    {t:['katoen','cotton'],s:['katoen','cotton'],af:'katoen',en:'cotton'},
+    {t:['piesang','piesangs','banana','bananas'],s:['piesang','banana'],af:'piesangs',en:'bananas'},
+    {t:['aarbei','aarbeie','strawberry','strawberries'],s:['aarbei','strawberr'],af:'aarbeie',en:'strawberries'},
+    {t:['bloubessie','bloubessies','blueberry','blueberries','bessie','berries'],s:['bloubessie','blueberr','bessie','berr'],af:'bloubessies, bessies',en:'blueberries, berries'}];
+  var SMC=/\s+(?:op|on|vir|for|teen|against|by|in)\s+/i;
+  function smWord(w){var n=nz(w);if(n.length<2)return null;for(var i=0;i<SMW.length;i++){var e=SMW[i];if(e.t.indexOf(n)>=0)return e}
+    for(i=0;i<SMW.length;i++){e=SMW[i];if(n.length>=5&&e.t.some(function(x){return x.length>=5&&(n.indexOf(x)===0||x.indexOf(n)===0)}))return e}return null}
+  function smPart(txt){var n=nz(txt);if(n.length<3)return null;var e=smWord(txt);var p={raw:txt.trim(),s:[n],w:[],e:e};
+    if(e){e.s.forEach(function(x){if(p.s.indexOf(x)<0)p.s.push(x)});(e.w||[]).forEach(function(x){p.w.push(x)})}
+    else if(HLD){['e','a'].forEach(function(d){((HLD.d[d]||{})[n]||[]).slice(0,2).forEach(function(x){if(p.s.indexOf(x)<0&&x.length>2)p.s.push(x)})})}
+    p.s=p.s.filter(function(x){return x.length>2});return p}
+  function smParse(term){var q=(term||'').trim();if(q.length<5)return null;var parts=q.split(SMC);
+    if(parts.length<2){var ws=q.split(/\s+/);if(ws.length<2)return null;parts=ws}
+    parts=parts.map(smPart).filter(Boolean);return parts.length>=2?{parts:parts,q:q}:null}
+  var SMART=null,SMTX=null;
+  function smTexts(){if(SMTX)return SMTX;if(!SIDX.af||!SIDX.en)return null;SMTX={};['af','en'].forEach(function(L){SIDX[L].forEach(function(r){var k=r[0]+'|'+r[1]+'|'+r[2]+'|'+r[3];var G=(DATA[r[0]]||[])[r[1]],x=G&&G.i[r[2]];SMTX[k]={r:r,t:r[5]+'|'+nz(G?G.c:'')+'|'+nz(x?x.n:'')}})});return SMTX}
+  function smHas(t,list){for(var i=0;i<list.length;i++)if(t.indexOf(list[i])>=0)return list[i];return null}
+  // hits for the current language only; the other language's text counts too (via the page pairs)
+  function smartHits(term,order){var P=smParse(term);if(!P)return null;var TX=smTexts();if(!TX){loadIdx('af');loadIdx('en');return[]}if(!HLD){hlLoad();return[]}
+    var L=lang,res=[],seenX=[],keyMap={};
+    Object.keys(TX).forEach(function(k){var K=k.split('|')[0];if(!(L==='af'?(K==='af'||/_af$/.test(K)):(K==='en'||/_en$/.test(K))))return;
+      var tw=hlTwin(k),tt=TX[k].t+(tw&&TX[tw]?'|'+TX[tw].t:''),hl=[],weak=0;
+      for(var i=0;i<P.parts.length;i++){var p=P.parts[i],m=smHas(tt,p.s);if(!m&&p.w.length){m=smHas(tt,p.w);if(m)weak++}if(!m)return;hl.push(m)}
+      var r=TX[k].r,G=DATA[r[0]][r[1]],x=G.i[r[2]];if(!x)return;var multi=x.p&&x.p.length>1&&brandOf(r[0])==='hy',sk=multi?k:x;if(seenX.indexOf(sk)>=0)return;seenX.push(sk);
+      keyMap[k]=P.parts.map(function(p,i){return p.s.indexOf(hl[i])>=0?p.s:p.w});
+      var p0=P.parts[0],gn=nz(G.c)+'|'+nz(x.n),prime=!!smHas(gn,p0.s);if(!prime){var t0=r[5],j=-1;p0.s.forEach(function(w){var q=t0.indexOf(w);if(q>=0&&(j<0||q<j))j=q});if(j>=0&&j<260)prime=true;else if(tw&&TX[tw]){t0=TX[tw].r[5];j=-1;p0.s.forEach(function(w){var q=t0.indexOf(w);if(q>=0&&(j<0||q<j))j=q});if(j>=0&&j<260)prime=true}}
+      res.push({prime:prime?1:0,x:x,c:G.c,K:r[0],pi:r[3],txt:r[4],hl:P.parts.map(function(p,i){return [hl[i]].concat(p.s,p.w)}),weak:weak,o:order.indexOf(r[0])<0?99:order.indexOf(r[0])})});
+    res.sort(function(a,b){return (b.prime-a.prime)||(a.weak-b.weak)||(a.o-b.o)});
+    SMART={q:term.trim().toLowerCase(),k:keyMap};res.smart=P;return res}
+  function smSnip(el0,txt,words){var f=fold(txt),bits=[];words.forEach(function(ws){ws.some(function(w){var re=new RegExp(w.split('').map(function(ch){return ch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('[^a-z0-9]*'));var m=re.exec(f);if(m){bits.push([m.index,m.index+m[0].length]);return true}})});
+    if(!bits.length){el0.appendChild(document.createTextNode(words.join(' · ')));return}
+    bits.forEach(function(b,i){var a=Math.max(0,b[0]-28),e=Math.min(txt.length,b[1]+28);while(a>0&&txt[a-1]!==' ')a--;while(e<txt.length&&txt[e]!==' ')e++;
+      if(i)el0.appendChild(document.createTextNode(' '));el0.appendChild(document.createTextNode((a>0?'…':'')+txt.slice(a,b[0])));var mk=document.createElement('mark');mk.textContent=txt.slice(b[0],b[1]);el0.appendChild(mk);el0.appendChild(document.createTextNode(txt.slice(b[1],e)+(e<txt.length?'…':'')))})}
+  function smartSection(box,th){var P=th.smart,af=lang==='af';var sec=el('section','group txthits smart');
+    var title=P.parts.map(function(p){return p.raw}).join(af?' + ':' + ');var m=P.q.match(SMC);if(m&&P.parts.length===2)title=P.parts[0].raw+' '+m[0].trim()+' '+P.parts[1].raw;
+    var hh=el('h2',null,title.charAt(0).toUpperCase()+title.slice(1));hh.appendChild(el('span',null,String(th.length)));sec.appendChild(hh);
+    var note=el('div','smnote');note.appendChild(document.createTextNode(af?'Gesoek: ':'Searched: '));
+    P.parts.forEach(function(p,i){if(i)note.appendChild(document.createTextNode(' + '));note.appendChild(el('b',null,p.raw));var also=(p.e?(af?p.e.af:p.e.en):p.s.slice(1).join(', ')).split(/,\s*/).filter(function(w){return nz(w)!==nz(p.raw)}).join(', ');if(also)note.appendChild(document.createTextNode(' ('+(af?'ook: ':'also: ')+also+')'))});
+    sec.appendChild(note);
+    if(!th.length){sec.appendChild(el('div','empty',af?'Geen one-pager noem albei nie.':'No one-pager mentions both.'));box.appendChild(sec);return}
+    var list2=th.map(function(h){h.x._crop=h.c;h.x._key=h.K;return h.x}).filter(function(x){return x.k==='img'});var g2=el('div','list'),np=th.filter(function(h){return h.prime}).length;
+    if(np&&np<th.length)hh.lastChild.textContent=String(np);
+    th.forEach(function(h,hi){if(np&&hi===np){sec.appendChild(g2);sec.appendChild(el('div','smsub',af?'Noem ook albei woorde (bv. as mengbaar of in die gebruiksaanwysings)':'Also mention both words (e.g. as compatible or in the directions)'));g2=el('div','list smother')}h.x._spg=h.pi;h.x._m=(h.x.p&&h.x.p.length>1&&brandOf(h.K)==='hy')?pretty(h.x.p[h.pi]):null;var c=tab(h.x,h.c,h.K,true,list2);var sn=el('span','snip');smSnip(sn,h.txt,h.hl);var nm=c.querySelector('.name');(nm||c).appendChild(sn);g2.appendChild(c)});
+    sec.appendChild(g2);box.appendChild(sec)}
+  (function(){var s=document.createElement('style');s.textContent='.smnote{font:500 12.5px Inter,Arial,sans-serif;color:#e8eedf;background:rgba(255,106,6,.14);border:1px solid rgba(255,138,61,.5);border-radius:10px;padding:8px 10px;margin:4px 0 10px;line-height:1.4}.smnote b{color:#ffb27a}.smsub{font:700 12.5px Inter,Arial,sans-serif;color:#ffb27a;margin:14px 0 8px;letter-spacing:.02em}.smother{opacity:.82}.txthits.smart .snip mark{background:#ffd600;color:#111;border-radius:3px;padding:0 2px}';document.head.appendChild(s)})();
   function openViewer(list,i,pg){
     if(i<0)return;
     viewPages=[];var start=0;
