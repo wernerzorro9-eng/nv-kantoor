@@ -3801,7 +3801,7 @@ window.__npAreas = AREAS; window.__LODS = LODS;
   const meliorTex=cTex(512,160,(g,W,H)=>{g.clearRect(0,0,W,H);g.font='bold 122px Arial, Helvetica, sans-serif';g.textBaseline='alphabetic';const y=128;
    const a='mel',b='\u0131',c='or',wa=g.measureText(a).width,wb=g.measureText(b).width,wc=g.measureText(c).width,x0=(W-wa-wb-wc)/2;
    g.fillStyle='#14306b';g.fillText(a,x0,y);g.fillText(b,x0+wa,y);g.fillText(c,x0+wa+wb,y);g.fillStyle='#f39200';g.beginPath();g.arc(x0+wa+wb/2,y-96,15,0,7);g.fill()});
-  {const S=1.35,bk=new THREE.Group();bk.position.set(74,.1,177.5);bk.rotation.y=-Math.PI/2;bk.scale.setScalar(S);scene.add(bk);
+  {const S=1.35,bk=new THREE.Group();bk.position.set(28,.1,131);bk.rotation.y=Math.PI/2;bk.scale.setScalar(S);scene.add(bk);
    const wh=M(0xf7f7f5),blk=M(0x1c1c1c),glass=M(0x26313a),grey=M(0x6b6f73);
    bx(1.5,.28,4.9,M(0x2a2a2a),0,.5,-.1,bk);
    bx(1.8,.66,2.3,wh,0,.97,-1.45,bk);bx(1.78,.06,2.28,blk,0,1.33,-1.45,bk);
@@ -3817,26 +3817,40 @@ window.__npAreas = AREAS; window.__LODS = LODS;
    const lm=new THREE.MeshLambertMaterial({map:meliorTex,transparent:true,alphaTest:.3});
    [-1,1].forEach(s=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(1.45,.45),lm);p.position.set(s*.905,1.0,.42);p.rotation.y=s*Math.PI/2;bk.add(p)});
    const tg=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.47),lm);tg.position.set(0,.98,-2.605);tg.rotation.y=Math.PI;bk.add(tg);
-   blocks.push([74-4.2*S,177.5-1.4*S,74+4.2*S,177.5+1.4*S])}
+   blocks.push([28-4.2*S,131-1.4*S,28+4.2*S,131+1.4*S])}
 
   // ===== Projekte: twee mense wat grondmonsters trek (een wit, een bruin) =====
-  function sampler(look,route,ph){const h=human(Object.assign({s:1.8},look));scene.add(h.g);
+  // monstertrekkers: by elke land 4 monsters, dan na die bakkie (10 s), dan die volgende land; loop om die gebou deur die gang oos daarvan
+  const BAK=[29,134.2],H2=[47,134.2],H1=[47,177];
+  const LANDS={
+   vye:{e:[-15,177],via:[H1],pts:[[-35,167],[-26,140],[-12,163],[0,139]]},
+   patat:{e:[5,180],via:[H1],pts:[[-6,190],[2,208],[10,190],[17,208]]},
+   pepp:{e:[48,152],via:[],pts:[[56,138],[65,165],[74,138],[82,164]]},
+   amar:{e:[46,180],via:[H1],pts:[[34,190],[42,208],[50,190],[58,208]]}};
+  function plan(order){const st=[];order.forEach(k=>{const L=LANDS[k];
+    L.via.forEach(q=>st.push({p:q}));st.push({p:L.e});L.pts.forEach(q=>st.push({p:q,act:'sample'}));st.push({p:L.e});
+    L.via.slice().reverse().forEach(q=>st.push({p:q}));st.push({p:H2});st.push({p:BAK,act:'wait'});st.push({p:H2})});return st}
+  function sampler(look,order,ph){const h=human(Object.assign({s:1.8},look));scene.add(h.g);
    const aug=new THREE.Group();h.b.add(aug);const red=M(0xc23a22),st=M(0x8a9196);cy(.025,.025,1.15,st,0,.575,0,aug,6);const tb=cy(.025,.025,.5,red,0,1.15,0,aug,6);tb.rotation.z=Math.PI/2;cy(.05,.04,.22,st,0,.11,0,aug,8);
    const bu=new THREE.Group();h.arms[0].add(bu);bu.position.set(0,-.72,0);cy(.13,.11,.28,M(0xf2c200),0,-.1,0,bu,12);
-   let k=0,t=-ph,x=route[0][0],z=route[0][1];h.g.position.set(x,.1,z);const SPD=1.6;
-   tick.push(dt=>{dt=Math.min(dt,.1);t+=dt;const tg=route[(k+1)%route.length],dx=tg[0]-x,dz=tg[1]-z,d=Math.hypot(dx,dz);
-    if(t<0)return;
-    if(t<4.5){ // staan en trek 'n monster: boor in die grond in en uit
-     const u=t/4.5,dn=Math.sin(Math.min(1,u*1.25)*Math.PI);aug.position.set(.02,-.55*dn,.42);aug.rotation.y=t*5;h.b.rotation.x=.25*dn+.05;
-     h.arms[1].rotation.set(-.9+.4*dn,0,.15);h.arms[0].rotation.set(-.1,0,-.05);h.legs.forEach(l=>l.rotation.x*=.8);return}
+   const route=plan(order);let k=route.length-2,x=BAK[0]+ph,z=BAK[1],t=0,act=null;h.g.position.set(x,.1,z);const SPD=1.6;
+   const rest=()=>{h.b.rotation.x=0;aug.position.set(.36,.15,.12);aug.rotation.y=0;h.legs.forEach(l=>l.rotation.x*=.8);h.arms[0].rotation.set(-.1,0,-.05);h.arms[1].rotation.set(-.2,0,.12)};
+   act={act:'wait'};t=-ph*2;
+   tick.push(dt=>{dt=Math.min(dt,.1);
+    if(act){t+=dt;
+     if(act.act==='sample'&&t>=0&&t<4.5){const u=t/4.5,dn=Math.sin(Math.min(1,u*1.25)*Math.PI);aug.position.set(.02,-.55*dn,.42);aug.rotation.y=t*5;h.b.rotation.x=.25*dn+.05;
+      h.arms[1].rotation.set(-.9+.4*dn,0,.15);h.arms[0].rotation.set(-.1,0,-.05);h.legs.forEach(l=>l.rotation.x*=.8);return}
+     if(act.act==='wait'&&t<10){rest();h.g.rotation.y=Math.atan2(28-x,131-z);return}
+     act=null;rest();k=(k+1)%route.length}
+    const tg=route[k].p,dx=tg[0]-x,dz=tg[1]-z,d=Math.hypot(dx,dz);
+    if(d<.15){x=tg[0];z=tg[1];if(route[k].act){act=route[k];t=0}else k=(k+1)%route.length;return}
     h.b.rotation.x=0;aug.position.set(.36,.15,.12);aug.rotation.y=0;
-    if(d<.15){x=tg[0];z=tg[1];k=(k+1)%route.length;t=0;return}
-    const s=Math.min(d,SPD*dt);x+=dx/d*s;z+=dz/d*s;h.g.position.set(x,.1,z);h.g.rotation.y=Math.atan2(dx,dz);
+    const sp=Math.min(d,SPD*dt);x+=dx/d*sp;z+=dz/d*sp;h.g.position.set(x,.1,z);h.g.rotation.y=Math.atan2(dx,dz);
     const w=performance.now()/1000*6.5+ph;h.legs[0].rotation.x=Math.sin(w)*.5;h.legs[1].rotation.x=-Math.sin(w)*.5;h.arms[0].rotation.set(-Math.sin(w)*.15,0,-.08);h.arms[1].rotation.set(-.35+Math.sin(w)*.12,0,.12)});
    return h}
-  // patatland (wit persoon) en peppadew-land (bruin persoon), elk in 'n W-patroon deur die land
-  sampler({skin:0xf1c7a5,pants:0x5b4a32,shirt:0x2f6a9a,hair:0x7a5230,hat:0xd9c79a},[[-8,187],[-3,208],[3,190],[9,209],[16,188],[9,209],[3,190],[-3,208]],0);
-  sampler({skin:0x8d5a3b,pants:0x3a4652,shirt:0xf07a1c,hair:0x16110d,hat:0x3a5f2a},[[56,135],[62,166],[69,138],[76,165],[82,137],[76,165],[69,138],[62,166]],2.2)}
+  // wit persoon begin by die Vye, bruin persoon by die Peppadews; hulle werk elk deur al vier lande
+  sampler({skin:0xf1c7a5,pants:0x5b4a32,shirt:0x2f6a9a,hair:0x7a5230,hat:0xd9c79a},['vye','patat','pepp','amar'],0);
+  sampler({skin:0x8d5a3b,pants:0x3a4652,shirt:0xf07a1c,hair:0x16110d,hat:0x3a5f2a},['pepp','amar','vye','patat'],2.2)}
 
  // gras: polle oor die oop veld, nie op paaie, geboue, lande of kampe nie (uitgesluit volgens elke voorwerp se voetspoor)
  {const GX0=-212,GZ0=-396,CS=2,NX=Math.ceil((334-GX0)/CS),NZ=Math.ceil((244-GZ0)/CS),occ=new Uint8Array(NX*NZ);
