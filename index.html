@@ -2889,8 +2889,8 @@ AREAS.push(
   A('Bontera', 'Bontera', [-203, 22, -100, 79], 'office', { U: 3.2, anchor: 1, sign: 'bontera', accent: 0x549c24 }),
   A('Agrilibrium', 'Agrilibrium', [100, 13, 205, 55], 'office', { U: 3.4, anchor: 1, sign: 'agrilibrium', accent: 0x6c9c0c }),
   A('Soygro', 'Soygro', [-203, -198, -100, -154], 'soygro', { U: 3.2, anchor: 1, info: 'Mengaanleg met \'n mengtoring, mengvate, opgaartenks, pyprakke en IBC-houers.' }),
-  A('Quantum sojas', 'Quantum', [240, -385, 325, -171], 'field', { U: 3.5, col: 0x47862f, info: 'Sojabone wat met \'n hoogloopspuit gespuit word.' }),
-  A('Quantum', 'Quantum', [240, -169, 325, -157], 'qboard', { U: 3.4, anchor: 1 }),
+  A('Quantum sojas', 'Quantum', [210, -385, 325, -171], 'field', { U: 3.5, col: 0x47862f, info: 'Sojabone wat met \'n hoogloopspuit gespuit word.' }),
+  A('Quantum', 'Quantum', [210, -169, 325, -157], 'qboard', { U: 3.4, anchor: 1 }),
   A('Kalkor werf', 'Kalkor', [-70, -106, 70, -77], 'yard', { U: 3.6, anchor: 1, logo: 'kalkor', accent: 0x6d9a1e }),
   A('Winfert werf', 'Winfert', [100, -69, 205, -17], 'yard', { U: 3.6, anchor: 1, logo: 'winfert', accent: 0x3c8a2a }),
   A('Winfert laaiwerf', 'Winfert', [164, -105, 205, -73], 'yard', { U: 3.6, anchor: 1, logo: 'winfert', accent: 0x3c8a2a }),
@@ -3174,16 +3174,50 @@ plant(F['Quantum sojas'], [soy()], { row: 0.2, step: 0.13, top: 0.35, sway: 0.4,
   for (const sx of [-1, 1]) box(0.3, 0.3, 0.12, OR, sx * BW2 / 2, by + 0.1, bz, sp);
   const mist = new THREE.MeshBasicMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0.3, depthWrite: false });
   const cone = new THREE.ConeGeometry(0.34, 1.0, 10, 1, true);
-  for (let x = -BW2 / 2 + 0.25; x <= BW2 / 2; x += 0.5) put(cone, mist, x, by - 0.5, bz, sp, false);
-  // ry in twee bane op en af deur die land (spuitboom dek die hele breedte), draai met 'n boog aan die kopkante
-  const R = Math.min(18, f.w / 4.6), xa = f.x - R, xb = f.x + R, zf = f.z + f.d / 2 - R - 3, zb = f.z - f.d / 2 + R + 3, L = zf - zb, P = 2 * L + 2 * Math.PI * R, V = 7;
-  const at = u => { u = ((u % P) + P) % P;
-    if (u < L) return [xa, zf - u, Math.PI];                                   // baan A: agtertoe (na -z)
-    u -= L; if (u < Math.PI * R) { const t = u / R; return [f.x - R * Math.cos(t), zb - R * Math.sin(t), Math.PI - t]; } // boog agter
-    u -= Math.PI * R; if (u < L) return [xb, zb + u, 0];                       // baan B: vorentoe (na +z)
-    u -= L; const t = u / R; return [f.x + R * Math.cos(t), zf + R * Math.sin(t), -t]; };                          // boog voor
+  const mists = []; for (let x = -BW2 / 2 + 0.25; x <= BW2 / 2; x += 0.5) mists.push(put(cone, mist, x, by - 0.5, bz, sp, false));
+  // ry in DRIE bane deur die land (A af, B op, C af, A op, B af, C op) en draai met boë aan die kopkante; spuit net op die reguit bane
+  const SW = BW2 * S, LS = Math.min(SW * 0.98, f.w / 3), X = [f.x - LS, f.x, f.x + LS], r1 = LS / 2, r2 = LS, V = 7;
+  const zT = f.z + f.d / 2 - r2 - 3, zB = f.z - f.d / 2 + r2 + 3, L = zT - zB;
+  const segs = [];
+  const line = (x, dir) => segs.push({ len: L, spray: 1, f: t => [x, dir < 0 ? zT - t : zB + t, dir < 0 ? Math.PI : 0] });
+  // boog van baan x0 na x1 aan die kant zc (bo of onder); dir = rigting op die baan voor die boog
+  const arc = (x0, x1, zc, dir) => { const cx = (x0 + x1) / 2, r = Math.abs(x1 - x0) / 2, sx = Math.sign(x1 - x0);
+    segs.push({ len: Math.PI * r, spray: 0, f: t => { const a = t / r; const x = cx - sx * r * Math.cos(a), z = zc + dir * r * Math.sin(a);
+      const hx = sx * Math.sin(a), hz = dir * Math.cos(a); return [x, z, Math.atan2(hx, hz)]; } }); };
+  line(X[0], -1); arc(X[0], X[1], zB, -1); line(X[1], 1); arc(X[1], X[2], zT, 1); line(X[2], -1); arc(X[2], X[0], zB, -1);
+  line(X[0], 1); arc(X[0], X[1], zT, 1); line(X[1], -1); arc(X[1], X[2], zB, -1); line(X[2], 1); arc(X[2], X[0], zT, 1);
+  const P = segs.reduce((a, g) => a + g.len, 0);
+  const at = u => { u = ((u % P) + P) % P; for (const g of segs) { if (u < g.len) { const p = g.f(u); p[3] = g.spray; return p; } u -= g.len; } return segs[0].f(0); };
   let u = 0; { const p = at(0); sp.position.set(p[0], 0.12, p[1]); sp.rotation.y = p[2]; }
-  tick.push(dt => { u += dt * V; const p = at(u); sp.position.x = p[0]; sp.position.z = p[1]; sp.rotation.y = p[2]; });
+  // waar hy gespuit het, word die sojas donkerder (nat), en dit vervaag stadig weer
+  const QL = LODS.find(l => Math.abs(l.x - f.x) < 0.5 && Math.abs(l.z - f.z) < 0.5) || null;
+  const Q = []; if (QL) { const m4 = new THREE.Matrix4(), v3 = new THREE.Vector3(), c = new THREE.Color();
+    QL.det.forEach(im => { if (!im.instanceColor) return; const n = im.count, pos = new Float32Array(n * 2), base = new Float32Array(n * 3), wet = new Float32Array(n).fill(-1e9);
+      for (let i = 0; i < n; i++) { im.getMatrixAt(i, m4); v3.setFromMatrixPosition(m4); pos[i * 2] = v3.x; pos[i * 2 + 1] = v3.z; im.getColorAt(i, c); base[i * 3] = c.r; base[i * 3 + 1] = c.g; base[i * 3 + 2] = c.b; }
+      Q.push({ im, n, pos, base, wet }); }); }
+  let clock = 0, acc = 0, lastSpray = -1; const FADE = 120, DARK = 0.55, half = SW / 2;
+  // donker, nat strook op die grond (sigbaar van naby en van ver)
+  const WC = document.createElement('canvas'); WC.width = 128; WC.height = 256; const wg = WC.getContext('2d');
+  const wtex = new THREE.CanvasTexture(WC); const wmat = new THREE.MeshBasicMaterial({ map: wtex, transparent: true, depthWrite: false });
+  const wpl = new THREE.Mesh(new THREE.PlaneGeometry(f.w, f.d), wmat); wpl.rotation.x = -Math.PI / 2; wpl.position.set(f.x, 0.25, f.z); wpl.renderOrder = 1; scene.add(wpl);
+  const toC = (x, z) => [(x - (f.x - f.w / 2)) / f.w * 128, (z - (f.z - f.d / 2)) / f.d * 256];
+  const wetUpdate = (p) => {
+    const hx = Math.sin(p[2]), hz = Math.cos(p[2]), bx = p[0] - hx * 2.25 * S, bzz = p[1] - hz * 2.25 * S;
+    wg.globalCompositeOperation = 'destination-out'; wg.fillStyle = 'rgba(0,0,0,0.006)'; wg.fillRect(0, 0, 128, 256); wg.globalCompositeOperation = 'source-over';
+    if (p[3]) { const [cx, cz] = toC(bx, bzz), hw = half / f.w * 128, hl = 6 / f.d * 256; wg.fillStyle = 'rgba(28,46,14,0.55)'; wg.fillRect(cx - hw, cz - hl, hw * 2, hl * 2); }
+    wtex.needsUpdate = true;
+    for (const q of Q) { const col = q.im.instanceColor.array, pos = q.pos, base = q.base, wet = q.wet;
+      for (let i = 0; i < q.n; i++) {
+        if (p[3]) { const dx = pos[i * 2] - bx, dz = pos[i * 2 + 1] - bzz, al = dx * hx + dz * hz, ac = dx * hz - dz * hx;
+          if (al > -4 && al < 4 && ac > -half && ac < half) wet[i] = clock; }
+        const k = Math.min(1, Math.max(0, (clock - wet[i]) / FADE)), m = DARK + (1 - DARK) * k;
+        col[i * 3] = base[i * 3] * m * 0.92; col[i * 3 + 1] = base[i * 3 + 1] * m; col[i * 3 + 2] = base[i * 3 + 2] * m * 0.95;
+      }
+      q.im.instanceColor.needsUpdate = true; }
+  };
+  tick.push(dt => { u += dt * V; clock += dt; acc += dt; const p = at(u); sp.position.x = p[0]; sp.position.z = p[1]; sp.rotation.y = p[2];
+    if (p[3] !== lastSpray) { lastSpray = p[3]; for (const m of mists) m.visible = !!p[3]; }
+    if (acc > 0.2 && Q.length) { acc = 0; wetUpdate(p); } });
 }
 plant(F['Koring'], [wheat()], { row: 0.1, step: 0.075, top: 0.5, sway: 0.9, cols: [0xd3a848, 0xe0b95a, 0xc8a24a] });
 plant(F['Hawer'], [oats()], { row: 0.11, step: 0.085, top: 0.55, sway: 0.9, cols: [0xb9bd7a, 0xd8d49a, 0xa9b56a] });
