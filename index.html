@@ -407,6 +407,8 @@ kunsmisprogramme</span></button><button type="button" class="tlcard" id="tlmk"><
    function set(o){if(o)place();c.classList.toggle('open',o);b.setAttribute('aria-expanded',o?'true':'false')}
    addEventListener('resize',function(){if(c.classList.contains('open'))place()});
    b.addEventListener('click',function(){set(!c.classList.contains('open'))});
+   /* klik enige ander plek: maak toe (en daardie klik doen niks anders nie) */
+   document.addEventListener('click',function(e){if(!c.classList.contains('open'))return;var t=e.target;if(c.contains(t)||b.contains(t))return;if(t.closest&&t.closest('header.top'))return;e.preventDefault();e.stopPropagation();set(false)},true);
    c.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.chip');if(a&&!/Wys alles|Show all/.test(a.textContent))set(false)});
    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&c.classList.contains('open')){set(false);b.focus()}});
    function sync(){b.hidden=!c.children.length;if(b.hidden)set(false);lab()}
