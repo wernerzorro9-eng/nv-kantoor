@@ -69,8 +69,10 @@ header.top{background:var(--brand);color:var(--brand-fg);margin-inline:-16px;pad
 .catmenu:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .catmenu[hidden]{display:none}
 #chips.chips:not(.open){display:none!important}
-#chips.chips.open{display:flex!important;flex-direction:column;align-items:stretch;gap:6px;position:absolute;z-index:4;width:min(420px,calc(100vw - 32px));max-width:none;margin:0;padding:10px;background:var(--bg,#14240c);border:1px solid var(--accent);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.45)}
-#chips.chips.open .chip{display:flex;justify-content:space-between;align-items:center;text-align:left;white-space:normal;border-radius:8px;padding:8px 14px;min-height:0}
+#chips.chips.open{display:flex!important;flex-direction:column;align-items:stretch;gap:4px;position:fixed;z-index:4;width:min(250px,calc(100vw - 32px));max-width:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0;padding:8px;background:#fff;border:1px solid #d6dccd;border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+#chips.chips.open .chip{display:flex;justify-content:space-between;align-items:center;text-align:left;white-space:normal;border-radius:7px;padding:7px 12px;min-height:0;background:#fff;color:#1f2a14;border:1px solid #e3e8dc;flex:none}
+#chips.chips.open .chip:hover{background:#f2f6ec;border-color:var(--accent)}
+#chips.chips.open .chip small{color:#6b7560}
 
 .chip small{color:var(--muted);margin-left:4px;font-weight:400}
 .brand:focus-visible,.tab:focus-visible,.chip:focus-visible,.item:focus-visible,.vbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -401,7 +403,7 @@ kunsmisprogramme</span></button><button type="button" class="tlcard" id="tlmk"><
   (function(){var b=document.getElementById('catmenu'),c=document.getElementById('chips');if(!b||!c)return;
    function af(){var t=document.querySelector('#langs [aria-selected="true"]');return !t||t.getAttribute('data-lang')!=='en'}
    function lab(){var n=af()?'Kategorieë':'Categories';b.setAttribute('aria-label',n);b.title=n}
-   function place(){c.style.top=(b.offsetTop+b.offsetHeight+6)+'px';c.style.left=b.offsetLeft+'px'}
+   function place(){var r=b.getBoundingClientRect(),h=document.querySelector('header.top'),hb=h?h.getBoundingClientRect().bottom:0,t=Math.max(r.bottom+6,hb+8,8);c.style.top=t+'px';c.style.left=Math.max(8,r.left)+'px';c.style.maxHeight=(innerHeight-t-12)+'px'}
    function set(o){if(o)place();c.classList.toggle('open',o);b.setAttribute('aria-expanded',o?'true':'false')}
    addEventListener('resize',function(){if(c.classList.contains('open'))place()});
    b.addEventListener('click',function(){set(!c.classList.contains('open'))});
