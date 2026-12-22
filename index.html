@@ -2641,7 +2641,7 @@ function build(){
  {const pad=(w,d,x,z)=>{RPADS.push({cx:x,cz:z,ux:1,uz:0,hl:w/2,hw:d/2});const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),gravM.clone());m.material.map=grav.clone();m.material.map.needsUpdate=true;m.material.map.repeat.set(w/8,d/8);m.rotation.x=-Math.PI/2;m.position.set(x,.07,z);m.receiveShadow=true;m.userData.keep=1;scene.add(m)};
   pad(62,16.5,1,26.75);pad(30,13,-59,-.5);pad(30,13,61,-.5)}
  const NP_TREES=[[-88,-31,-20,60,34],[34,88,-20,20,16],[-88,88,-55,-28,22],[-70,-38,-162,-110,8],[34,70,-162,-110,8],[44,86,24,58,12],[-203,-100,17,27,8],[-200,-104,-116,-74,14],[-80,-45,-15,58,0]],
-  NP_NOTREE=[[-52.0-16,-52.0+16,28,52],[54.0-16,54.0+16,28,52],[237,328,-390,-154],[-206,-97,-201,-151],[-206,-97,19,82],[97,208,10,58],[237,328,-252,-154],[97,208,-200,-150],[-206,-97,-46,17],[97,208,-16,31],[-76,-42,-28,14],[-46,-30,3,12],[43,79,-28,14],[38,48,3,12],[-37,-29,-35,70],[31,40,-35,70],[-37,-30,-58,-25],[19,25,-58,-25],[-29,29,-30,20],[-4,4,-60,-24],[-90,90,-35,-27]];
+  NP_NOTREE=[[-52.0-18,-52.0+18,28,63],[54.0-18,54.0+18,28,63],[237,328,-390,-154],[-206,-97,-201,-151],[-206,-97,19,82],[97,208,10,58],[237,328,-252,-154],[97,208,-200,-150],[-206,-97,-46,17],[97,208,-16,31],[-76,-42,-28,14],[-46,-30,3,12],[43,79,-28,14],[38,48,3,12],[-37,-29,-35,70],[31,40,-35,70],[-37,-30,-58,-25],[19,25,-58,-25],[-29,29,-30,20],[-4,4,-60,-24],[-90,90,-35,-27]];
  window.__npBlocks=[[-204,81,-47,229]];
 
  // ================= NUWE PERSEEL: verskaffers rondom die oorspronklike depo =================
@@ -3497,16 +3497,25 @@ function cow(coat, bounds) {
   };
   const pbw = Math.min(bw * 0.98, 9.5);
   const ptop = Math.max(logoBoard('hipro', 0x1d2f6f, (-52.0 - a.x) / U, bz + 0.3, pbw, g, 0, a), logoBoard('juava', 0x6a2c8f, (54.0 - a.x) / U, bz + 0.3, pbw, g, 0, a));
-  // pet yard with a hedge, kennels, bowls and agility jumps
-  const yz = d / 2 - 1.9, yw = w - 1.2, yd = 3.0;
-  box(yw, 0.04, yd, M(0x8fc152, { rough: 1 }), 0, 0, yz, g, { sh: false });
-  for (let i = 0; i < 14; i++) shrub(-yw / 2 + i * yw / 13, yz - yd / 2 - 0.15, g, 0.22, 0x3f7a2a);
-  for (const [x, col] of [[-yw / 2 + 0.8, 0xc0392b], [yw / 2 - 0.8, 0x2a5db0], [0, 0x6a2c8f]]) { box(0.8, 0.6, 0.8, M(col, { rough: 0.7 }), x, 0, yz - 0.6, g, { r: 0.04 }); const r = put(prism(0.95, 0.95, 0.4), M(0x6a3a2a), x, 0.6, yz - 0.6, g); r.rotation.y = Math.PI / 2; box(0.35, 0.4, 0.02, M(0x1a1008), x, 0, yz - 0.19, g); }
-  for (const x of [-2.5, 2.5]) { for (const s of [-1, 1]) box(0.05, 0.5, 0.05, M(0xffffff), x + s * 0.4, 0, yz + 0.6, g); box(0.85, 0.05, 0.05, M(0xf39a1e), x, 0.4, yz + 0.6, g); }
-  for (const x of [-1.2, 1.2]) cyl(0.12, 0.06, MET(0xc0c0c0), x, 0, yz + 1.0, g, 14);
-  const bnd = [a.x - yw * U / 2 + 0.6, a.x + yw * U / 2 - 0.6, a.z + (yz - yd / 2) * U + 0.6, a.z + (yz + yd / 2) * U - 0.6];
-  [0xc8a060, 0x2a2420, 0xf0e6d0, 0x8a5a2a, 0xe0c890, 0x4a3a30, 0xd8a050, 0x1e1e1e].forEach(c => critter('dog', c, bnd, U));
-  [0x9a9a9a, 0xe0802a, 0x2a2a2a, 0xf2f2f2, 0xc89a6a, 0x6a6a6a].forEach(c => critter('cat', c, bnd, U));
+  // groot parkeerarea voor die depo (teer, wit lyne, 4 voertuie)
+  box(w - 0.3, 0.03, d - 0.3, M(0x4b4e52, { rough: 0.95 }), 0, 0, 0, g, { sh: false });
+  { const BWd = 1.25, n = Math.floor((w - 1.2) / BWd), x0 = -n * BWd / 2, RZ = [-d / 2 + 1.25, d / 2 - 1.25];
+    for (const rz of RZ) { for (let i = 0; i <= n; i++) box(0.06, 0.01, 1.9, 0xffffff, x0 + i * BWd, 0.03, rz, g, { sh: false }); box(n * BWd, 0.01, 0.06, 0xffffff, 0, 0.03, rz - Math.sign(rz) * 0.95, g, { sh: false }); }
+    box(n * BWd, 0.01, 0.08, 0xf2c200, 0, 0.03, 0, g, { sh: false });
+    [[2, 0, Math.PI, 0xf2f2f2], [5, 0, Math.PI, 0x2a4a7a], [9, 1, 0, 0x8a1a1a], [n - 3, 1, 0, 0x3a3a3a]].forEach(([b, r, ry, col]) => car(x0 + (b + 0.5) * BWd, RZ[r], ry, g, col)); }
+  // hondekamp en hokke by elke bord: HI-PRO links, Juava regs (honde en katte)
+  for (const [bx0, cols] of [[(-52.0 - a.x) / U, [0xc0392b, 0x2a5db0]], [(54.0 - a.x) / U, [0x6a2c8f, 0xf39a1e]]]) {
+    const yz = (52 - a.z) / U, yw = 8, yd = 2.6;
+    box(yw, 0.04, yd, M(0x8fc152, { rough: 1 }), bx0, 0, yz, g, { sh: false });
+    for (let i = 0; i < 10; i++) shrub(bx0 - yw / 2 + i * yw / 9, yz - yd / 2 - 0.15, g, 0.22, 0x3f7a2a);
+    for (const [x, col] of [[bx0 - yw / 2 + 0.8, cols[0]], [bx0 + yw / 2 - 0.8, cols[1]]]) { box(0.8, 0.6, 0.8, M(col, { rough: 0.7 }), x, 0, yz - 0.5, g, { r: 0.04 }); const r = put(prism(0.95, 0.95, 0.4), M(0x6a3a2a), x, 0.6, yz - 0.5, g); r.rotation.y = Math.PI / 2; box(0.35, 0.4, 0.02, M(0x1a1008), x, 0, yz - 0.09, g); }
+    for (const s2 of [-1, 1]) box(0.05, 0.5, 0.05, M(0xffffff), bx0 + s2 * 0.4, 0, yz + 0.6, g); box(0.85, 0.05, 0.05, M(0xf39a1e), bx0, 0.4, yz + 0.6, g);
+    for (const x of [bx0 - 1.2, bx0 + 1.2]) cyl(0.12, 0.06, MET(0xc0c0c0), x, 0, yz + 0.9, g, 14);
+    const bnd = [a.x + (bx0 - yw / 2) * U + 0.6, a.x + (bx0 + yw / 2) * U - 0.6, a.z + (yz - yd / 2) * U + 0.6, a.z + (yz + yd / 2) * U - 0.6];
+    (window.__npBlocks || (window.__npBlocks = [])).push([bnd[0] - 1.2, bnd[2] - 2.5, bnd[1] + 1.2, bnd[3] + 1.2]);
+    (bx0 < 0 ? [0xc8a060, 0x2a2420, 0xf0e6d0, 0x8a5a2a] : [0xe0c890, 0x4a3a30, 0xd8a050, 0x1e1e1e]).forEach(c => critter('dog', c, bnd, U));
+    (bx0 < 0 ? [0x9a9a9a, 0xe0802a, 0x2a2a2a] : [0xf2f2f2, 0xc89a6a, 0x6a6a6a]).forEach(c => critter('cat', c, bnd, U));
+  }
   a.top = (ptop + 0.6) * U;
 }
 
@@ -3801,7 +3810,7 @@ window.__npAreas = AREAS; window.__LODS = LODS;
   const meliorTex=cTex(512,160,(g,W,H)=>{g.clearRect(0,0,W,H);g.font='bold 122px Arial, Helvetica, sans-serif';g.textBaseline='alphabetic';const y=128;
    const a='mel',b='\u0131',c='or',wa=g.measureText(a).width,wb=g.measureText(b).width,wc=g.measureText(c).width,x0=(W-wa-wb-wc)/2;
    g.fillStyle='#14306b';g.fillText(a,x0,y);g.fillText(b,x0+wa,y);g.fillText(c,x0+wa+wb,y);g.fillStyle='#f39200';g.beginPath();g.arc(x0+wa+wb/2,y-96,15,0,7);g.fill()});
-  {const S=1.35,bk=new THREE.Group();bk.position.set(28,.1,131);bk.rotation.y=Math.PI/2;bk.scale.setScalar(S);scene.add(bk);
+  {const S=1.35,bk=new THREE.Group();bk.position.set(28,.1,167);bk.rotation.y=Math.PI/2;bk.scale.setScalar(S);scene.add(bk);
    const wh=M(0xf7f7f5),blk=M(0x1c1c1c),glass=M(0x26313a),grey=M(0x6b6f73);
    bx(1.5,.28,4.9,M(0x2a2a2a),0,.5,-.1,bk);
    bx(1.8,.66,2.3,wh,0,.97,-1.45,bk);bx(1.78,.06,2.28,blk,0,1.33,-1.45,bk);
@@ -3817,19 +3826,43 @@ window.__npAreas = AREAS; window.__LODS = LODS;
    const lm=new THREE.MeshLambertMaterial({map:meliorTex,transparent:true,alphaTest:.3});
    [-1,1].forEach(s=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(1.45,.45),lm);p.position.set(s*.905,1.0,.42);p.rotation.y=s*Math.PI/2;bk.add(p)});
    const tg=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.47),lm);tg.position.set(0,.98,-2.605);tg.rotation.y=Math.PI;bk.add(tg);
-   blocks.push([28-4.2*S,131-1.4*S,28+4.2*S,131+1.4*S])}
+   blocks.push([28-4.2*S,167-1.4*S,28+4.2*S,167+1.4*S])}
 
   // ===== Projekte: twee mense wat grondmonsters trek (een wit, een bruin) =====
   // monstertrekkers: by elke land 4 monsters, dan na die bakkie (10 s), dan die volgende land; loop om die gebou deur die gang oos daarvan
-  const BAK=[29,134.2],H2=[47,134.2],H1=[47,177];
+  const BAK=[29,163.6],H2=[47,177],H1=[47,177];
+  // hekkies: soek die naaste heiningreling by elke punt, maak 'n gaping van 3.4 en sit 'n oop hek in
+  function gate(gx,gz,cx,cz){const GW=3.4,meshes=[];scene.updateMatrixWorld(true);const bb=new THREE.Box3();let best=null;
+   scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.material===railM){bb.setFromObject(o);const lx=bb.max.x-bb.min.x,lz=bb.max.z-bb.min.z;
+     const alongX=lx>lz,c0=alongX?(bb.min.z+bb.max.z)/2:(bb.min.x+bb.max.x)/2,a0=alongX?bb.min.x:bb.min.z,a1=alongX?bb.max.x:bb.max.z,pa=alongX?gx:gz,pc=alongX?gz:gx;
+     if(pa<a0+1.5||pa>a1-1.5)return;const dist=Math.abs(pc-c0);meshes.push({o,alongX,c0,a0,a1,dist,y:(bb.min.y+bb.max.y)/2,t:alongX?(bb.max.z-bb.min.z):(bb.max.x-bb.min.x)});if(!best||dist<best.dist)best={alongX,c0,dist}}});
+   if(!best||best.dist>7)return null;
+   const ax=best.alongX,line=best.c0,pa=ax?gx:gz,g0=pa-GW/2,g1=pa+GW/2;
+   meshes.filter(m=>m.alongX===ax&&Math.abs(m.c0-line)<.3).forEach(m=>{const par=m.o.parent;par.remove(m.o);
+    for(const [u0,u1] of [[m.a0,g0],[g1,m.a1]]){if(u1-u0<.05)continue;const L=u1-u0,mid=(u0+u1)/2;const r=new THREE.Mesh(new THREE.BoxGeometry(ax?L:m.t,.12,ax?m.t:L),railM);
+     r.position.set(ax?mid:line,m.y,ax?line:mid);r.castShadow=true;r.receiveShadow=true;scene.add(r)}});
+   scene.children.forEach(o=>{if(o.isInstancedMesh&&o.material===railM){const m4=new THREE.Matrix4(),v=new THREE.Vector3(),z0=new THREE.Matrix4().makeScale(0,0,0);let ch=0;
+     for(let k=0;k<o.count;k++){o.getMatrixAt(k,m4);v.setFromMatrixPosition(m4);const va=ax?v.x:v.z,vc=ax?v.z:v.x;if(Math.abs(vc-line)<.6&&va>g0-.2&&va<g1+.2){o.setMatrixAt(k,z0);ch=1}}if(ch)o.instanceMatrix.needsUpdate=true}});
+   // hekpale en 'n oop gegalvaniseerde hek wat na binne oopgeswaai is
+   const gm=M(0x9aa3a8),pm=M(0x5c4630),gx2=ax?pa:line,gz2=ax?line:pa,nx=ax?0:Math.sign(cx-line),nz=ax?Math.sign(cz-line):0;
+   for(const u of [g0,g1])bx(.32,2.1,.32,pm,ax?u:line,1.05,ax?line:u,scene);
+   const hg=new THREE.Group();hg.position.set(ax?g0:line,0,ax?line:g0);scene.add(hg);const leaf=new THREE.Group();hg.add(leaf);
+   const LW=GW-.3;[.35,1.45].forEach(y=>bx(LW,.08,.08,gm,LW/2+.1,y,0,leaf));[.1,LW+.1].forEach(x=>bx(.08,1.2,.08,gm,x,.9,0,leaf));for(let k=1;k<5;k++)bx(.04,1.1,.04,gm,.1+k*LW/5,.9,0,leaf);
+   const db=bx(Math.hypot(LW,1.1),.06,.06,gm,LW/2+.1,.9,0,leaf);db.rotation.z=Math.atan2(1.1,LW);
+   // blaar lê langs die heining (x-as van die groep); draai 80° na binne
+   hg.rotation.y=ax?(nz>0?-1.4:1.4):(nx>0?-Math.PI/2+1.4:-Math.PI/2-1.4);
+   return {g:[gx2,gz2],i:[gx2+nx*2.6,gz2+nz*2.6],e:[gx2-nx*2.6,gz2-nz*2.6]}}
+  const G={vye:gate(-15,173,-16,150),patat:gate(5,183,5,200),pepp:gate(50,152,69,150),amar:gate(46,183,46,200)};
+  const gfb=(k,e)=>G[k]||{g:e,i:e,e:e};
   const LANDS={
-   vye:{e:[-15,177],via:[H1],pts:[[-35,167],[-26,140],[-12,163],[0,139]]},
-   patat:{e:[5,180],via:[H1],pts:[[-6,190],[2,208],[10,190],[17,208]]},
-   pepp:{e:[48,152],via:[],pts:[[56,138],[65,165],[74,138],[82,164]]},
-   amar:{e:[46,180],via:[H1],pts:[[34,190],[42,208],[50,190],[58,208]]}};
-  function plan(order){const st=[];order.forEach(k=>{const L=LANDS[k];
-    L.via.forEach(q=>st.push({p:q}));st.push({p:L.e});L.pts.forEach(q=>st.push({p:q,act:'sample'}));st.push({p:L.e});
-    L.via.slice().reverse().forEach(q=>st.push({p:q}));st.push({p:H2});st.push({p:BAK,act:'wait'});st.push({p:H2})});return st}
+   vye:{gt:gfb('vye',[-15,177]),via:[H1],pts:[[-35,167],[-26,140],[-12,163],[0,139]]},
+   patat:{gt:gfb('patat',[5,180]),via:[H1],pts:[[-6,190],[2,208],[10,190],[17,208]]},
+   pepp:{gt:gfb('pepp',[48,152]),via:[],pts:[[56,138],[65,165],[74,138],[82,164]]},
+   amar:{gt:gfb('amar',[46,180]),via:[H1],pts:[[34,190],[42,208],[50,190],[58,208]]}};
+  function plan(order){const st=[];order.forEach(k=>{const L=LANDS[k],q=L.gt;
+    L.via.forEach(v=>st.push({p:v}));st.push({p:q.e});st.push({p:q.g});st.push({p:q.i});L.pts.forEach(v=>st.push({p:v,act:'sample'}));st.push({p:q.i});st.push({p:q.g});st.push({p:q.e});
+    L.via.slice().reverse().forEach(v=>st.push({p:v}));st.push({p:H2});st.push({p:BAK,act:'wait'});st.push({p:H2})});return st}
+  window.__gates=G;
   function sampler(look,order,ph){const h=human(Object.assign({s:1.8},look));scene.add(h.g);
    const aug=new THREE.Group();h.b.add(aug);const red=M(0xc23a22),st=M(0x8a9196);cy(.025,.025,1.15,st,0,.575,0,aug,6);const tb=cy(.025,.025,.5,red,0,1.15,0,aug,6);tb.rotation.z=Math.PI/2;cy(.05,.04,.22,st,0,.11,0,aug,8);
    const bu=new THREE.Group();h.arms[0].add(bu);bu.position.set(0,-.72,0);cy(.13,.11,.28,M(0xf2c200),0,-.1,0,bu,12);
@@ -3840,7 +3873,7 @@ window.__npAreas = AREAS; window.__LODS = LODS;
     if(act){t+=dt;
      if(act.act==='sample'&&t>=0&&t<4.5){const u=t/4.5,dn=Math.sin(Math.min(1,u*1.25)*Math.PI);aug.position.set(.02,-.55*dn,.42);aug.rotation.y=t*5;h.b.rotation.x=.25*dn+.05;
       h.arms[1].rotation.set(-.9+.4*dn,0,.15);h.arms[0].rotation.set(-.1,0,-.05);h.legs.forEach(l=>l.rotation.x*=.8);return}
-     if(act.act==='wait'&&t<10){rest();h.g.rotation.y=Math.atan2(28-x,131-z);return}
+     if(act.act==='wait'&&t<10){rest();h.g.rotation.y=Math.atan2(28-x,167-z);return}
      act=null;rest();k=(k+1)%route.length}
     const tg=route[k].p,dx=tg[0]-x,dz=tg[1]-z,d=Math.hypot(dx,dz);
     if(d<.15){x=tg[0];z=tg[1];if(route[k].act){act=route[k];t=0}else k=(k+1)%route.length;return}
