@@ -3497,12 +3497,51 @@ function cow(coat, bounds) {
   };
   const pbw = Math.min(bw * 0.98, 9.5);
   const ptop = Math.max(logoBoard('hipro', 0x1d2f6f, (-52.0 - a.x) / U, bz + 0.3, pbw, g, 0, a), logoBoard('juava', 0x6a2c8f, (54.0 - a.x) / U, bz + 0.3, pbw, g, 0, a));
-  // groot parkeerarea voor die depo (teer, wit lyne, 4 voertuie)
-  box(w - 0.3, 0.03, d - 0.3, M(0x4b4e52, { rough: 0.95 }), 0, 0, 0, g, { sh: false });
-  { const BWd = 1.25, n = Math.floor((w - 1.2) / BWd), x0 = -n * BWd / 2, RZ = [-d / 2 + 1.25, d / 2 - 1.25];
-    for (const rz of RZ) { for (let i = 0; i <= n; i++) box(0.06, 0.01, 1.9, 0xffffff, x0 + i * BWd, 0.03, rz, g, { sh: false }); box(n * BWd, 0.01, 0.06, 0xffffff, 0, 0.03, rz - Math.sign(rz) * 0.95, g, { sh: false }); }
-    box(n * BWd, 0.01, 0.08, 0xf2c200, 0, 0.03, 0, g, { sh: false });
-    [[2, 0, Math.PI, 0xf2f2f2], [5, 0, Math.PI, 0x2a4a7a], [9, 1, 0, 0x8a1a1a], [n - 3, 1, 0, 0x3a3a3a]].forEach(([b, r, ry, col]) => car(x0 + (b + 0.5) * BWd, RZ[r], ry, g, col)); }
+  // groot parkeerarea voor die depo: dieselfde stene en wit lyne as die voorplein, met 4 bakkies (Land Cruiser 79 en Hilux Xtra Cab met rakke)
+  { const pv = canvasTex(128, 128, (x, W, H) => { x.fillStyle = '#8f7a66'; x.fillRect(0, 0, W, H); for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { x.fillStyle = ['#a48c74', '#977f69', '#b09780', '#8a735e'][(r * 3 + c) % 4]; x.fillRect(c * 16 + (r % 2) * 8 + 1, r * 16 + 1, 14, 14); } }, [12, 6]);
+    box(w - 0.3, 0.03, d - 0.3, M(0xffffff, { map: pv, rough: 0.95 }), 0, 0, 0, g, { sh: false });
+    const LW = 3, n = Math.floor((w - 1) / LW), x0 = -n * LW / 2, RZ = [-d / 2 + 1.45, d / 2 - 1.45], lm = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    for (const rz of RZ) for (let k = 0; k <= n; k++) { const ln = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 2.5), lm); ln.rotation.x = -Math.PI / 2; ln.position.set(x0 + k * LW, 0.045, rz); g.add(ln); }
+    const SC = 1.35 / U;
+    const rails = (p, zf, zb, yb, ht, half, col) => { const m = M(col, { metal: col === 0x1a1a1a ? 0.2 : 0.6, rough: 0.4 }), t = 0.05;
+      const ups = []; for (let z = zf; z >= zb - 1e-6; z -= (zf - zb) / 3) ups.push(z);
+      for (const sx of [-1, 1]) { ups.forEach(z => box(t, ht, t, m, sx * half, yb, z, p)); [0.4, 0.7, 1].forEach(f => box(t, t, zf - zb, m, sx * half, yb + ht * f - t, (zf + zb) / 2, p)); }
+      [0.4, 0.7, 1].forEach(f => box(half * 2, t, t, m, 0, yb + ht * f - t, zb, p));
+      box(t, ht + 0.25, t, m, -half * 0.55, yb, zf, p); box(t, ht + 0.25, t, m, half * 0.55, yb, zf, p); box(half * 2, t, t, m, 0, yb + ht + 0.2, zf, p); box(half * 2, t, t, m, 0, yb + ht, zf, p);
+      for (const sx of [-1, 1]) box(t, t, 0.9, m, sx * half, yb + ht + 0.2, zf - 0.4, p); };
+    const tyre = (p, x, z, r, rim) => { const t = put(new THREE.CylinderGeometry(r, r, 0.3, 18), M(0x1b1b1b, { rough: 0.95 }), x, r, z, p); t.rotation.z = Math.PI / 2; const h = put(new THREE.CylinderGeometry(r * 0.55, r * 0.55, 0.31, 14), rim, x, r, z, p, false); h.rotation.z = Math.PI / 2; };
+    // Toyota Land Cruiser 79 enkelkajuit: hoekige kajuit, snorkel, swart bulbar met twee ronde ligte, gegalvaniseerde veerakke
+    const cruiser = (x, z, ry, col) => { const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = ry; c.scale.setScalar(SC); g.add(c);
+      const bd = M(col, { metal: 0.35, rough: 0.45 }), blk = M(0x1d1d1d, { rough: 0.7 }), gl = GLASS;
+      box(1.5, 0.3, 4.9, 0x2a2a2a, 0, 0.45, -0.1, c);
+      [[0.8, 1.6], [-0.8, 1.6], [0.8, -1.55], [-0.8, -1.55]].forEach(q => tyre(c, q[0], q[1], 0.42, MET(0xc8ccd0)));
+      box(1.8, 0.58, 1.35, bd, 0, 0.86, 1.85, c); box(1.84, 0.5, 1.55, bd, 0, 0.78, 0.42, c); box(1.74, 0.78, 1.3, bd, 0, 1.28, 0.38, c);
+      box(1.56, 0.58, 0.03, gl, 0, 1.4, 1.04, c, { sh: false }); for (const sx of [-1, 1]) box(0.03, 0.5, 0.95, gl, sx * 0.875, 1.45, 0.42, c, { sh: false }); box(1.4, 0.4, 0.03, gl, 0, 1.5, -0.28, c, { sh: false });
+      box(1.15, 0.36, 0.05, blk, 0, 0.92, 2.52, c); for (const sx of [-1, 1]) { const hl = put(new THREE.CylinderGeometry(0.13, 0.13, 0.06, 14), M(0xe8eef2, { metal: 0.5, rough: 0.2 }), sx * 0.68, 1.1, 2.53, c); hl.rotation.x = Math.PI / 2; box(0.34, 0.14, 0.5, 0x3a3a3a, sx * 0.86, 0.95, 1.6, c); box(0.34, 0.14, 0.5, 0x3a3a3a, sx * 0.86, 0.95, -1.55, c); }
+      box(1.98, 0.36, 0.28, blk, 0, 0.5, 2.68, c); for (const sx of [-0.45, 0.45]) box(0.07, 0.52, 0.07, blk, sx, 0.86, 2.74, c); box(1.6, 0.07, 0.07, blk, 0, 1.3, 2.74, c); for (const sx of [-0.83, 0.83]) box(0.07, 0.4, 0.07, blk, sx, 0.86, 2.7, c);
+      for (const sx of [-0.25, 0.25]) { const sl = put(new THREE.CylinderGeometry(0.16, 0.16, 0.12, 16), blk, sx, 1.12, 2.8, c); sl.rotation.x = Math.PI / 2; const fc = put(new THREE.CylinderGeometry(0.13, 0.13, 0.02, 16), M(0xf4f4ee, { rough: 0.3 }), sx, 1.12, 2.87, c, false); fc.rotation.x = Math.PI / 2; }
+      box(0.11, 1.05, 0.11, blk, 0.93, 0.95, 1.05, c); box(0.11, 0.11, 0.3, blk, 0.93, 1.95, 1.15, c);
+      for (const sx of [-1, 1]) { box(0.04, 0.18, 0.22, blk, sx * 0.98, 1.42, 1.05, c); box(0.12, 0.05, 0.9, 0x6a6e72, sx * 0.94, 0.42, 0.45, c); }
+      box(1.84, 0.62, 2.3, bd, 0, 0.78, -1.45, c); box(1.7, 0.04, 2.2, 0x3a3a38, 0, 1.38, -1.45, c);
+      for (const sx of [-1, 1]) box(0.08, 0.3, 0.05, 0xc4161c, sx * 0.82, 0.95, -2.61, c); box(1.7, 0.16, 0.24, blk, 0, 0.44, -2.7, c);
+      rails(c, -0.32, -2.55, 1.4, 1.0, 0.9, 0xb8bec4); };
+    // Toyota Hilux Xtra Cab: skuins voorruit, lang kajuit met agterste klein deur, swart wiele en swart veerakke
+    const hilux = (x, z, ry, col) => { const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = ry; c.scale.setScalar(SC); g.add(c);
+      const bd = M(col, { metal: 0.3, rough: 0.35 }), blk = M(0x161616, { rough: 0.6 }), gl = GLASS;
+      box(1.45, 0.28, 4.9, 0x2a2a2a, 0, 0.42, -0.1, c);
+      [[0.8, 1.6], [-0.8, 1.6], [0.8, -1.5], [-0.8, -1.5]].forEach(q => tyre(c, q[0], q[1], 0.38, M(0x252525, { metal: 0.4, rough: 0.4 })));
+      box(1.82, 0.62, 5.25, bd, 0, 0.62, -0.05, c);
+      const bon = box(1.76, 0.2, 1.4, bd, 0, 1.18, 1.85, c); bon.rotation.x = 0.08;
+      box(1.72, 0.55, 1.85, bd, 0, 1.24, 0.15, c); const ws = box(1.6, 0.04, 0.8, gl, 0, 1.25, 1.22, c, { sh: false }); ws.rotation.x = -0.62; ws.position.y = 1.5;
+      for (const sx of [-1, 1]) { box(0.03, 0.4, 1.05, gl, sx * 0.865, 1.3, 0.5, c, { sh: false }); box(0.03, 0.4, 0.5, gl, sx * 0.865, 1.3, -0.35, c, { sh: false }); box(0.04, 0.16, 0.2, blk, sx * 0.97, 1.28, 1.05, c); box(0.14, 0.06, 1.9, blk, sx * 0.93, 0.36, 0.2, c); }
+      box(1.3, 0.32, 0.05, blk, 0, 0.88, 2.58, c); for (const sx of [-1, 1]) box(0.42, 0.13, 0.06, M(0xdfe6ea, { metal: 0.4, rough: 0.2 }), sx * 0.66, 1.06, 2.56, c);
+      box(1.84, 0.28, 0.2, bd, 0, 0.6, 2.6, c); box(0.6, 0.12, 0.05, blk, 0, 0.66, 2.71, c);
+      for (const sx of [-1, 1]) box(0.08, 0.42, 0.05, 0xc4161c, sx * 0.85, 0.9, -2.69, c); box(1.6, 0.14, 0.2, 0x9aa0a6, 0, 0.42, -2.75, c);
+      box(1.68, 0.04, 1.9, 0x2a2a2a, 0, 1.2, -1.6, c);
+      rails(c, -0.7, -2.6, 1.24, 1.0, 0.9, 0x1a1a1a); };
+    // 4 voertuie: Land Cruiser (sjampanje), Hilux wit, Hilux grys, Land Cruiser
+    cruiser(x0 + 1.5 * LW, RZ[0], Math.PI, 0xc9c2a2); hilux(x0 + 3.5 * LW, RZ[0], Math.PI, 0xf4f4f1);
+    hilux(x0 + 1.5 * LW, RZ[1], 0, 0x8b9096); cruiser(x0 + (n - 1.5) * LW, RZ[1], 0, 0xc9c2a2); }
   // hondekamp en hokke by elke bord: HI-PRO links, Juava regs (honde en katte)
   for (const [bx0, cols] of [[(-52.0 - a.x) / U, [0xc0392b, 0x2a5db0]], [(54.0 - a.x) / U, [0x6a2c8f, 0xf39a1e]]]) {
     const yz = (52 - a.z) / U, yw = 8, yd = 2.6;
