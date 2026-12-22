@@ -1821,21 +1821,21 @@ function build(){
  label('depo',0,32,-6,'main',open('depo'));
 
  // Werswinkel
- const wers=shed({key:'wers',x:-59,z:-9,w:26,d:18,h:11.5,rise:4.5,door:10,doorH:7,wall:0xf07a1c,roof:0x6f777b,trim:0xe9e4d6});
+ const wers=shed({key:'wers',x:-59,z:-16,w:26,d:18,h:11.5,rise:4.5,door:10,doorH:7,wall:0xff8a14,roof:0x6f777b,trim:0xe9e4d6});
  wallLogos(wers,logoMatFor('img/logos/werkswinkel.png'),26,18,11.5,7.8);
  {const g=wers,st=M(0x555c60);box(2.4,1.4,1.2,st,-7,1.1,4,g);box(6,.25,2.4,M(0x8a6a44),4,1.6,4,g);[[1.4,3],[6.6,3],[1.4,5],[6.6,5]].forEach(p=>box(.25,1.3,.25,st,p[0],.9,p[1],g));
   const tr=new THREE.Group();tr.position.set(-6,0,12.5);tr.rotation.y=.5;g.add(tr);const gr=M(0x2e7d32),k=M(0x1d1d1d),yy=M(0xf2b705);
   box(2.4,1.4,4.4,gr,0,1.7,0,tr);box(2.1,2,2,gr,0,3.2,-1.1,tr);box(1.9,1.6,1.8,M(0x9fd3ef,{transparent:true,opacity:.6}),0,3.3,-1.1,tr);
   [-1.35,1.35].forEach(x=>{cyl(1.4,1.4,.9,k,x,1.4,-1.3,tr,16).rotation.z=Math.PI/2;cyl(.8,.8,.7,k,x,.8,1.6,tr,14).rotation.z=Math.PI/2});cyl(.12,.12,1.3,k,.6,3,1.5,tr);box(.6,.6,.6,yy,0,4.4,-1.1,tr)}
- label('wers',-59,21,-9,'',open('wers'));
+ label('wers',-59,21,-16,'',open('wers'));
 
  // Tegniese stoor
- const tegn=shed({key:'tegn',x:61,z:-9,w:26,d:18,h:11.5,rise:4.5,door:11,doorH:7,wall:0xf07a1c,roof:0x7d868a,trim:0xffffff});
+ const tegn=shed({key:'tegn',x:61,z:-16,w:26,d:18,h:11.5,rise:4.5,door:11,doorH:7,wall:0xff8a14,roof:0x7d868a,trim:0xffffff});
  wallLogos(tegn,logoMatFor('img/logos/tegniese-kennis.png'),26,18,11.5,7.8);
  {const g=tegn;const tk=cyl(1.6,1.6,4.2,M(0xeeeeee),5,2.4,12.5,g,16);tk.rotation.z=Math.PI/2;box(5.2,.3,2.8,M(0x2f5a12),5,.75,12.5,g);
   [-1.4,1.4].forEach(z=>cyl(.65,.65,.45,M(0x1d1d1d),4,.65,12.5+z,g,12).rotation.x=Math.PI/2);box(10,.25,.5,M(0x2f5a12),5,1.7,14.4,g);
   for(let i=0;i<5;i++)cyl(.55,.55,1.4,M([0x1565c0,0x2e7d32,0xc62828,0xf9a825,0x1565c0][i]),-9+i*1.25,.7,10.5,g,12);box(4.5,2.6,.4,M(0x8a6a44),-4,1.3,-6.6,g)}
- label('tegn',61,21,-9,'',open('tegn'));
+ label('tegn',61,21,-16,'',open('tegn'));
 
  // vehicles on the loop road
  const path=[];{const r=9,pts=[[-RX,Pz(0,RZB)],[RX,Pz(0,RZB)],[RX,Pz(0,RZF)],[-RX,Pz(0,RZF)]];
@@ -2639,9 +2639,9 @@ function build(){
  road(214,-66.5,243,-66.5,6,false);road(214,8,244,8,5,false);
  road.raw=0;
  {const pad=(w,d,x,z)=>{RPADS.push({cx:x,cz:z,ux:1,uz:0,hl:w/2,hw:d/2});const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),gravM.clone());m.material.map=grav.clone();m.material.map.needsUpdate=true;m.material.map.repeat.set(w/8,d/8);m.rotation.x=-Math.PI/2;m.position.set(x,.07,z);m.receiveShadow=true;m.userData.keep=1;scene.add(m)};
-  pad(62,16.5,1,26.75);pad(30,13,-59,6.5);pad(30,13,61,6.5)}
+  pad(62,16.5,1,26.75);pad(30,13,-59,-.5);pad(30,13,61,-.5)}
  const NP_TREES=[[-88,-31,-20,60,34],[34,88,-20,20,16],[-88,88,-55,-28,22],[-70,-38,-162,-110,8],[34,70,-162,-110,8],[44,86,24,58,12],[-203,-100,17,27,8],[-200,-104,-116,-74,14],[-80,-45,-15,58,0]],
-  NP_NOTREE=[[237,328,-390,-154],[-206,-97,-201,-151],[-206,-97,19,82],[97,208,10,58],[237,328,-252,-154],[97,208,-200,-150],[-206,-97,-46,17],[97,208,-16,31],[-76,-42,-21,14],[-46,-30,3,12],[43,79,-21,14],[38,48,3,12],[-37,-29,-35,70],[31,40,-35,70],[-37,-30,-58,-25],[19,25,-58,-25],[-29,29,-30,20],[-4,4,-60,-24],[-90,90,-35,-27]];
+  NP_NOTREE=[[-52.0-16,-52.0+16,28,52],[54.0-16,54.0+16,28,52],[237,328,-390,-154],[-206,-97,-201,-151],[-206,-97,19,82],[97,208,10,58],[237,328,-252,-154],[97,208,-200,-150],[-206,-97,-46,17],[97,208,-16,31],[-76,-42,-28,14],[-46,-30,3,12],[43,79,-28,14],[38,48,3,12],[-37,-29,-35,70],[31,40,-35,70],[-37,-30,-58,-25],[19,25,-58,-25],[-29,29,-30,20],[-4,4,-60,-24],[-90,90,-35,-27]];
  window.__npBlocks=[[-204,81,-47,229]];
 
  // ================= NUWE PERSEEL: verskaffers rondom die oorspronklike depo =================
@@ -3496,7 +3496,7 @@ function cow(coat, bounds) {
     for (let i = 0; i < 2; i++) { const px = x - bw / 2 + 0.6 + i * 1.0, pz = bz + bd / 2 + 0.8; pallet(px, pz, g); for (let k = 0; k < 4; k++) box(0.8, 0.16, 0.5, M([acc, 0xf39a1e, 0xffffff, acc][k], { rough: 0.7 }), px, 0.12 + k * 0.16, pz, g, { r: 0.05 }); }
   };
   const pbw = Math.min(bw * 0.98, 9.5);
-  const ptop = Math.max(logoBoard('hipro', 0x1d2f6f, -w / 4, bz + 0.3, pbw, g, 0, a), logoBoard('juava', 0x6a2c8f, w / 4, bz + 0.3, pbw, g, 0, a));
+  const ptop = Math.max(logoBoard('hipro', 0x1d2f6f, (-52.0 - a.x) / U, bz + 0.3, pbw, g, 0, a), logoBoard('juava', 0x6a2c8f, (54.0 - a.x) / U, bz + 0.3, pbw, g, 0, a));
   // pet yard with a hedge, kennels, bowls and agility jumps
   const yz = d / 2 - 1.9, yw = w - 1.2, yd = 3.0;
   box(yw, 0.04, yd, M(0x8fc152, { rough: 1 }), 0, 0, yz, g, { sh: false });
