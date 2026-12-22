@@ -1464,6 +1464,8 @@ window.addEventListener('resize',fit);window.addEventListener('load',fit);if(doc
 .shelf{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;padding:12px;background:var(--wd,#5a3a1f) 0 0/520px auto,#5a3a1f;border-radius:6px;box-shadow:0 14px 30px rgba(60,35,10,.45),inset 0 0 0 3px #3b2412}
 .cell{position:relative;min-height:194px;display:flex;align-items:flex-end;justify-content:center;padding:18px 12px 14px;background:linear-gradient(rgba(30,15,5,.55),rgba(30,15,5,.1) 35%,rgba(30,15,5,.05)),var(--wl,#b07a43) 0 0/420px auto,#b07a43;box-shadow:inset 0 14px 20px rgba(0,0,0,.45),inset 6px 0 10px rgba(0,0,0,.25),inset -6px 0 10px rgba(0,0,0,.25)}
 .cell::after{content:'';position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(rgba(255,230,190,.25),rgba(0,0,0,.25)),var(--wm,#9a6534) 0 0/300px auto,#9a6534;box-shadow:0 3px 5px rgba(0,0,0,.45)}
+.shelf.photos .book{height:auto;max-width:none;padding:8px;gap:6px;justify-content:flex-start}.shelf.photos .book .ph{width:100%;aspect-ratio:4/3;border-radius:4px;overflow:hidden;background:#eef1e8;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;color:#6b7560;font-size:.75rem}.shelf.photos .book .ph img{width:100%;height:100%;max-height:none;object-fit:cover}.shelf.photos .book .ph svg{width:44px;height:44px;color:#9aa58c}.shelf.photos .book .bn{font-size:1rem}
+#pjbig{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;cursor:zoom-out}#pjbig img{max-width:100%;max-height:82vh;object-fit:contain;border-radius:6px}#pjbig span{color:#fff;font-weight:700;font-size:1.2rem}
 .shelf.logos .book{background:none;border:0;box-shadow:none;padding:6px}.shelf.logos .book img{max-height:110px;filter:saturate(1.15) contrast(1.08) drop-shadow(0 0 1.5px rgba(255,255,255,.95)) drop-shadow(0 0 7px rgba(255,248,230,.75)) drop-shadow(0 3px 4px rgba(0,0,0,.4))}.shelf.logos .book .bn{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .book{font:inherit;width:100%;max-width:200px;height:142px;margin-bottom:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;background:#fff;color:#1c2614;border:0;border-left:8px solid var(--accent,#ff6a06);border-radius:4px 8px 8px 4px;box-shadow:4px 6px 12px rgba(0,0,0,.5);cursor:pointer;transition:transform .15s,box-shadow .15s;text-align:center}
 .book:hover,.book:focus-visible{transform:translateY(-6px);box-shadow:6px 12px 18px rgba(0,0,0,.55);outline:3px solid #ffd54a;outline-offset:2px}
@@ -1496,11 +1498,11 @@ const $=id=>document.getElementById(id);
 const T={af:{plaas:'Plaas',back:'← Terug',load:'Plaas word gelaai…',fail:'Kon nie die 3D plaas laai nie. Kyk jou internet en probeer weer.',hint:'Sleep om rond te beweeg \u00b7 hou die knoppie onder vas en skuif om te draai \u00b7 knyp of rol om te zoom \u00b7 tik op \u2019n gebou',home:'\u2302 Depo',
  depo:'Depo',proj:'Projekte',tomato:'Tamaties',fig:'Vyeboord',patat:'Patats',amar:'Amarillas',wers:'Werkswinkel',tegn:'Tegniese Kennis',wild:'Wildkamp',pivot:'Spilpunt mielies',cotton:'Spilpunt katoen',canola:'Spilpunt sonneblom',orange:'Lemoenboord',cattle:'Voerkraal',solar:'Sonplaas',land:'Land',dam:'Grond dam',
  tproj:'Projekte',tdepo:'Depo – Ons produkreeks',twers:'Werkswinkel – Ons dienste',ttegn:'Tegniese Kennis – Hulpmiddels',
- cproj:'Welkom by Projekte! Ons projekte tot dusver: Vye, Peppadews en Patats. Meer inligting kom binnekort.',soon:'Binnekort',cdepo:'Welkom by die Depo! Kies ’n verskaffer op die rak.',cwers:'Welkom by die Werkswinkel! Kies ’n diens op die rak.',ctegn:'Welkom by Tegniese Kennis! Kies ’n hulpmiddel op die rak.'},
+ cproj:'Welkom by Projekte! Ons projekte tot dusver: Vye, Amarillas, Peppadews en Patats.',soon:'Binnekort',cdepo:'Welkom by die Depo! Kies ’n verskaffer op die rak.',cwers:'Welkom by die Werkswinkel! Kies ’n diens op die rak.',ctegn:'Welkom by Tegniese Kennis! Kies ’n hulpmiddel op die rak.'},
  en:{plaas:'Farm',back:'← Back',load:'Loading the farm…',fail:'Could not load the 3D farm. Check your internet and try again.',hint:'Drag to move around \u00b7 hold and slide the knob below to turn \u00b7 pinch or scroll to zoom \u00b7 tap a building',home:'\u2302 Depot',
  depo:'Depot',proj:'Projects',tomato:'Tomatoes',fig:'Fig orchard',patat:'Sweet potatoes',amar:'Amaryllis',wers:'Workshop',tegn:'Technical Knowledge',wild:'Game camp',pivot:'Centre pivot maize',cotton:'Centre pivot cotton',canola:'Centre pivot sunflower',orange:'Orange orchard',cattle:'Feedlot',solar:'Solar farm',land:'Field',dam:'Farm dam',
  tproj:'Projects',tdepo:'Depot – Our product range',twers:'Workshop – Our services',ttegn:'Technical Knowledge – Tools',
- cproj:'Welcome to Projects! Our projects so far: Figs, Peppadews and Sweet potatoes. More information coming soon.',soon:'Coming soon',cdepo:'Welcome to the Depot! Pick a supplier from the shelf.',cwers:'Welcome to the Workshop! Pick a service from the shelf.',ctegn:'Welcome to Technical Knowledge! Pick a tool from the shelf.'}};
+ cproj:'Welcome to Projects! Our projects so far: Figs, Amaryllis, Peppadews and Sweet potatoes.',soon:'Coming soon',cdepo:'Welcome to the Depot! Pick a supplier from the shelf.',cwers:'Welcome to the Workshop! Pick a service from the shelf.',ctegn:'Welcome to Technical Knowledge! Pick a tool from the shelf.'}};
 const L=()=>{const t=document.querySelector('.hm-lang .tab[aria-selected="true"]');return t&&t.dataset.lang==='en'?'en':'af'};
 let labels=[],built=false,loading=false,running=false,openKey=null;
 function texts(){const t=T[L()];pb.textContent=t.plaas;$('fmback').textContent=t.back;$('fmhome').textContent=t.home;$('fmhint').textContent=t.hint;if(!built&&$('fmload'))$('fmload').textContent=t.load;
@@ -1533,10 +1535,14 @@ const ICON={gr:'<path d="M6 34h36M10 34c2-8 6-12 14-12s12 4 14 12"/><path d="M24
  wa:'<path d="M24 6c7 10 12 16 12 23a12 12 0 0 1-24 0c0-7 5-13 12-23z"/><path d="M18 30a6 6 0 0 0 6 6"/>',
  tk:'<path d="M8 10h12a4 4 0 0 1 4 4v26a3 3 0 0 0-3-3H8zM40 10H28a4 4 0 0 0-4 4v26a3 3 0 0 1 3-3h13z"/>',
  id:'<circle cx="20" cy="20" r="11"/><path d="M28 28l12 12"/>'};
+// Projekte: een mini-oortjie per projek, foto met die naam onder (foto's word later bygevoeg: vul img in)
+const PROJ=[{af:'Vye',en:'Figs',img:''},{af:'Amarillas',en:'Amaryllis',img:''},{af:'Peppadews',en:'Peppadews',img:''},{af:'Patats',en:'Sweet potatoes',img:''}];
+function pjBig(src,name){const d=document.createElement('div');d.id='pjbig';const i=document.createElement('img');i.src=src;i.alt=name;const n=document.createElement('span');n.textContent=name;d.append(i,n);
+ const close=()=>{d.remove();document.removeEventListener('keydown',k,true)},k=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};d.addEventListener('click',close);document.addEventListener('keydown',k,true);document.body.appendChild(d)}
 function itemsFor(key){
  if(key==='depo')return [...document.querySelectorAll('#hmgrid .hm-card')].map(c=>{const im=c.querySelector('img');return {el:c,img:im&&im.getAttribute('src'),alt:im&&im.alt,name:(c.querySelector('.nm')||{}).textContent||''}});
  if(key==='wers')return [...document.querySelectorAll('#svclist button')].map(b=>({el:b,icon:ICON[b.dataset.svc]||ICON.tk,name:b.textContent.trim()}));
- if(key==='proj')return [{el:{click(){}},icon:'<rect x="8" y="8" width="32" height="32" rx="2"/><path d="M8 20h12v20M20 28h20M28 8v12"/>',name:T[L()].soon}];
+ if(key==='proj')return PROJ.map(q=>{const name=L()==='af'?q.af:q.en;return {el:{click(){if(q.img)pjBig(q.img,name)}},photo:q.img||null,name}});
  return [...document.querySelectorAll('#hmtsec .tlcard')].map(b=>{const im=b.querySelector('img');const sp=b.querySelector('span');return {el:b,img:im&&im.getAttribute('src'),alt:'',name:(sp?sp.textContent:'').trim()}})}
 function woodURL(base,dark,light,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,w,h);
  for(let i=0;i<110;i++){const y0=Math.random()*h,a=Math.random()*6,amp=1+Math.random()*4,f=.004+Math.random()*.012;g.strokeStyle=(i%3?dark:light);g.globalAlpha=.12+Math.random()*.25;g.lineWidth=.6+Math.random()*2.2;g.beginPath();
@@ -1556,9 +1562,10 @@ function clearWhite(img,src){if(clearCache[src]){img.src=clearCache[src];return}
   for(let i=0;i<W*H;i++){if(p[i*4+3]===0)continue;const x=i%W,y=(i/W)|0;const nb=[i-1,i+1,i-W,i+W].filter(j=>j>=0&&j<W*H&&p[j*4+3]===0&&seen[j]).length;if(nb&&p[i*4]>190&&p[i*4+1]>190&&p[i*4+2]>190)p[i*4+3]=110}
   for(let i=0;i<W*H;i++){const a=p[i*4+3];if(a>40)p[i*4+3]=255;else if(a>0)p[i*4+3]=Math.min(255,a*3)}
   g.putImageData(d,0,0);clearCache[src]=c.toDataURL();img.src=clearCache[src]}catch(e){}};im.src=src}
-function fillShop(key){const t=T[L()];$('fmbt').textContent=t['t'+key];$('ctext').textContent=t['c'+key];const sh=$('shelf');sh.textContent='';sh.classList.toggle('logos',key==='depo');
+function fillShop(key){const t=T[L()];$('fmbt').textContent=t['t'+key];$('ctext').textContent=t['c'+key];const sh=$('shelf');sh.textContent='';sh.classList.toggle('logos',key==='depo');sh.classList.toggle('photos',key==='proj');
  itemsFor(key).forEach(it=>{const cell=document.createElement('div');cell.className='cell';const b=document.createElement('button');b.type='button';b.className='book';
-  if(it.img){const i=document.createElement('img');i.src=it.img;i.alt=it.alt||'';b.appendChild(i);if(key==='depo'){clearWhite(i,it.img);if(it.name)b.setAttribute('aria-label',it.name)}}else if(it.icon){b.insertAdjacentHTML('beforeend','<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+it.icon+'</svg>')}
+  if('photo' in it){const ph=document.createElement('div');ph.className='ph';if(it.photo){const i=document.createElement('img');i.src=it.photo;i.alt=it.name;i.loading='lazy';ph.appendChild(i)}else ph.innerHTML='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16h8l4-5h12l4 5h8v22H6z"/><circle cx="24" cy="26" r="7"/></svg><span>'+(L()==='af'?'Foto kom binnekort':'Photo coming soon')+'</span>';b.appendChild(ph)}
+  else if(it.img){const i=document.createElement('img');i.src=it.img;i.alt=it.alt||'';b.appendChild(i);if(key==='depo'){clearWhite(i,it.img);if(it.name)b.setAttribute('aria-label',it.name)}}else if(it.icon){b.insertAdjacentHTML('beforeend','<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+it.icon+'</svg>')}
   if(it.name){const n=document.createElement('span');n.className='bn';n.textContent=it.name;b.appendChild(n)}
   b.addEventListener('click',()=>it.el.click());cell.appendChild(b);sh.appendChild(cell)})}
 function openPanel(key){openKey=key;fillShop(key);$('fmpanel').hidden=false;$('shop').scrollTop=0;$('fmbx').focus()}
@@ -3715,6 +3722,122 @@ window.__npAreas = AREAS; window.__LODS = LODS;
    if(bb.max.x-bb.min.x<300&&bb.max.z-bb.min.z<300){const a=tot(bb.min.x,bb.min.z).join(),b=tot(bb.max.x,bb.max.z).join();if(a!==b)strad.push([o.type,bb.min.x|0,bb.min.z|0,bb.max.x|0,bb.max.z|0].join(' '))}
    if(t[0]||t[1])grp(t[0],t[1]).add(o)});
   Object.values(G).forEach(g=>scene.add(g));if(strad.length)console.warn('straddle',strad.length,strad.slice(0,60))}
+ // ---------- Agrilibrium databord + proefland met 3 mense in wit jasse; Projekte: 2 grondmonstertrekkers + Melior-bakkie ----------
+ {const blocks=window.__npBlocks||(window.__npBlocks=[]);
+  const cTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t};
+  const bx=(w,h,d,m,x,y,z,p)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
+  const cy=(r1,r2,h,m,x,y,z,p,s)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,s||10),m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o};
+  const SPH=new THREE.SphereGeometry(1,12,9);
+  const sp=(m,x,y,z,sx,sy,sz,p)=>{const o=new THREE.Mesh(SPH,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;p.add(o);return o};
+  // mens: bene en arms hang aan skarniere sodat hulle kan loop en werk
+  function human(o){const g=new THREE.Group(),b=new THREE.Group();g.add(b);
+   const skin=M(o.skin),pants=M(o.pants),shoe=M(0x2a2420),shirt=M(o.shirt),hair=M(o.hair||0x1e1712);
+   const legs=[-1,1].map(s=>{const h=new THREE.Group();h.position.set(s*.11,.92,0);b.add(h);cy(.085,.07,.86,pants,0,-.43,0,h,8);bx(.13,.09,.27,shoe,0,-.88,.05,h);return h});
+   bx(.42,.6,.24,shirt,0,1.22,0,b);
+   if(o.coat){const cm=M(0xf6f7f4);bx(.47,.98,.29,cm,0,1.06,0,b);bx(.06,.5,.005,M(0xdfe2de),.0,1.25,.15,b);[-1,1].forEach(s=>bx(.02,.36,.3,cm,s*.24,.78,0,b))}
+   cy(.055,.055,.1,skin,0,1.56,0,b,8);
+   const head=new THREE.Group();head.position.set(0,1.69,0);b.add(head);sp(skin,0,0,0,.12,.14,.13,head);sp(hair,0,.04,-.02,.125,.11,.125,head);
+   if(o.hat){const hm=M(o.hat);cy(.21,.21,.02,hm,0,.09,0,head,14);cy(.12,.13,.1,hm,0,.14,0,head,12)}
+   const arms=[-1,1].map(s=>{const h=new THREE.Group();h.position.set(s*.27,1.48,0);b.add(h);cy(.065,.055,.6,o.coat?M(0xf6f7f4):shirt,0,-.3,0,h,8);sp(skin,0,-.64,0,.06,.07,.06,h);return h});
+   g.userData.dyn=1;g.scale.setScalar(o.s||1);return {g,b,legs,arms,head}}
+
+  // ===== Agrilibrium: groot databord langs die gebou =====
+  {const X0=174,X1=198,BW=X1-X0,BH=BW/2,Z=21,Y0=1.6,acc=0x6c9c0c;
+   const tex=cTex(1600,800,(g,W,H)=>{
+    g.fillStyle='#ffffff';g.fillRect(0,0,W,H);
+    g.fillStyle='#6c9c0c';g.fillRect(0,0,W,120);g.fillStyle='#ffffff';g.font='bold 62px Arial, sans-serif';g.textBaseline='middle';
+    g.fillText('Agrilibrium  ·  Grond- en Blaarontleding',40,62);
+    const panel=(x,y,w,h,t)=>{g.fillStyle='#f3f6ee';g.fillRect(x,y,w,h);g.strokeStyle='#c9d6b3';g.lineWidth=3;g.strokeRect(x,y,w,h);g.fillStyle='#2f3a22';g.font='bold 34px Arial, sans-serif';g.fillText(t,x+24,y+36)};
+    // staafgrafiek: grondontleding teen die optimale band
+    panel(30,145,860,625,'Grondontleding  (% van optimaal)');
+    const els=['N','P','K','Ca','Mg','S','Zn','B'],val=[92,64,118,104,71,96,58,110],px=90,py=700,ph=470,cw=96;
+    g.fillStyle='rgba(108,156,12,.16)';g.fillRect(px-20,py-ph*1.15/1.5,cw*els.length+10,ph*.3/1.5);
+    g.strokeStyle='#9aa58c';g.lineWidth=2;for(let k=0;k<=3;k++){const yy=py-ph*k*.5/1.5;g.beginPath();g.moveTo(px-20,yy);g.lineTo(px+cw*els.length,yy);g.stroke();g.fillStyle='#5b6650';g.font='24px Arial, sans-serif';g.fillText((k*50)+'%',px-78,yy)}
+    els.forEach((e,i)=>{const v=val[i],h=ph*v/150,x=px+i*cw+12;g.fillStyle=v<85?'#f08a24':v>115?'#d8402e':'#6c9c0c';g.fillRect(x,py-h,cw-30,h);
+     g.fillStyle='#2f3a22';g.font='bold 30px Arial, sans-serif';g.textAlign='center';g.fillText(e,x+(cw-30)/2,py+32);g.font='24px Arial, sans-serif';g.fillText(v+'',x+(cw-30)/2,py-h-18);g.textAlign='left'});
+    g.font='24px Arial, sans-serif';[['#6c9c0c','Optimaal'],['#f08a24','Laag'],['#d8402e','Hoog']].forEach((q,i)=>{const x=110+i*230;g.fillStyle=q[0];g.fillRect(x,205,30,30);g.fillStyle='#2f3a22';g.fillText(q[1],x+42,221)});
+    // lyngrafiek: opbrengs per seisoen
+    panel(915,145,655,330,'Opbrengs (t/ha)');
+    const yr=['2021','2022','2023','2024','2025','2026'],yv=[6.1,6.8,7.2,8.0,8.6,9.3],lx=975,ly=440,lw=560,lh=210;
+    g.strokeStyle='#c9d6b3';g.lineWidth=2;for(let k=0;k<=2;k++){const yy=ly-lh*k/2;g.beginPath();g.moveTo(lx,yy);g.lineTo(lx+lw,yy);g.stroke()}
+    g.strokeStyle='#6c9c0c';g.lineWidth=7;g.beginPath();yv.forEach((v,i)=>{const x=lx+i*lw/5,y=ly-lh*(v-5)/5;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
+    yv.forEach((v,i)=>{const x=lx+i*lw/5,y=ly-lh*(v-5)/5;g.fillStyle='#ffffff';g.beginPath();g.arc(x,y,11,0,7);g.fill();g.strokeStyle='#4a6e08';g.lineWidth=4;g.stroke();g.fillStyle='#2f3a22';g.font='22px Arial, sans-serif';g.textAlign='center';g.fillText(yr[i],x,ly+26);g.fillText(v.toFixed(1),x,y-26);g.textAlign='left'});
+    // tabel: blaarontleding
+    panel(915,495,655,275,'Blaarontleding');
+    const rows=[['Element','Waarde','Status'],['Stikstof (N)','3,4 %','Optimaal'],['Kalium (K)','2,1 %','Optimaal'],['Sink (Zn)','18 mg/kg','Laag'],['pH (KCl)','5,8','Optimaal']];
+    rows.forEach((r,i)=>{const y=575+i*40;g.font=(i?'':'bold ')+'26px Arial, sans-serif';g.fillStyle='#2f3a22';g.fillText(r[0],945,y);g.fillText(r[1],1205,y);g.fillStyle=i?(r[2]==='Laag'?'#f08a24':'#4a7a08'):'#2f3a22';g.fillText(r[2],1390,y);
+     if(i){g.strokeStyle='#dde5cf';g.lineWidth=2;g.beginPath();g.moveTo(940,y-22);g.lineTo(1545,y-22);g.stroke()}})});
+   const grp=new THREE.Group();scene.add(grp);const steel=M(0x2f3236),fr=M(acc);
+   [X0+BW*.2,X1-BW*.2].forEach(x=>{bx(.5,Y0+BH*.5,.5,steel,x,(Y0+BH*.5)/2,Z-.4,grp)});
+   bx(BW+.6,BH+.6,.35,fr,(X0+X1)/2,Y0+BH/2,Z,grp);
+   const face=new THREE.Mesh(new THREE.PlaneGeometry(BW,BH),new THREE.MeshLambertMaterial({map:tex}));face.position.set((X0+X1)/2,Y0+BH/2,Z+.18);grp.add(face);
+   bx(BW,BH,.05,M(0x9aa1a6),(X0+X1)/2,Y0+BH/2,Z-.2,grp);
+   for(let x=X0+1;x<X1;x+=2.2){const sh=new THREE.Mesh(new THREE.SphereGeometry(.7,8,6),M(0x3f7a2a));sh.position.set(x,.5,Z+1.2);sh.scale.y=.7;grp.add(sh)}
+   bx(BW,.5,.9,M(0x8a8478),(X0+X1)/2,.25,Z+1.2,grp);
+   blocks.push([X0-1,Z-1.5,X1+1,Z+2])}
+
+  // ===== Agrilibrium: klein proefland met 3 mense in wit jasse =====
+  {const L={x0:214,z0:30,x1:252,z1:54},cx=(L.x0+L.x1)/2,cz=(L.z0+L.z1)/2,W=L.x1-L.x0,D=L.z1-L.z0;
+   const soil=new THREE.Mesh(new THREE.PlaneGeometry(W,D),M(0x7a5634));soil.rotation.x=-Math.PI/2;soil.position.set(cx,.09,cz);soil.receiveShadow=true;scene.add(soil);
+   const ppl=[[227,41,.4],[232.5,43.5,-.3],[237.5,40.5,2.6]];
+   const pts=[];for(let z=L.z0+1.5;z<=L.z1-1.5;z+=1.6)for(let x=L.x0+1;x<=L.x1-1;x+=.75){if(ppl.some(p=>Math.abs(p[0]-x)<1.1&&Math.abs(p[1]-z)<.9))continue;pts.push([x+(Math.random()-.5)*.15,z])}
+   {const rid=new THREE.InstancedMesh(new THREE.BoxGeometry(W-1,.12,.55),M(0x6a4828),Math.ceil(D/1.6)+1),o=new THREE.Object3D();let n=0;for(let z=L.z0+1.5;z<=L.z1-1.5;z+=1.6){o.position.set(cx,.12,z);o.updateMatrix();rid.setMatrixAt(n++,o.matrix)}rid.count=n;rid.receiveShadow=true;scene.add(rid)}
+   {const geo=new THREE.ConeGeometry(.38,1.05,6);geo.translate(0,.52,0);const im=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true}),pts.length),o=new THREE.Object3D(),c=new THREE.Color();
+    pts.forEach((q,i)=>{o.position.set(q[0],.12,q[1]);o.rotation.set((Math.random()-.5)*.15,Math.random()*6,(Math.random()-.5)*.15);o.scale.setScalar(.85+Math.random()*.35);o.updateMatrix();im.setMatrixAt(i,o.matrix);im.setColorAt(i,c.setHex([0x4f8f2e,0x5c9a33,0x467f28][i%3]))});
+    im.castShadow=true;im.receiveShadow=true;im.instanceColor.needsUpdate=true;scene.add(im)}
+   // hoekpenne van die proefperseel
+   [[L.x0,L.z0],[L.x1,L.z0],[L.x0,L.z1],[L.x1,L.z1]].forEach(q=>{cy(.08,.08,1.4,M(0xf2f2f2),q[0],.7,q[1],scene,6);bx(.5,.3,.03,M(0x6c9c0c),q[0]+.25,1.25,q[1],scene)});
+   blocks.push([L.x0-1,L.z0-1,L.x1+1,L.z1+1]);
+   const brown=M(0x8a5a3a),white=M(0xffffff),pen=M(0x1d3f8a);
+   const looks=[{skin:0xf1c7a5,pants:0x2b3550,shirt:0x9fc3e0,hair:0x6b4a2b},{skin:0x8d5a3b,pants:0x3a3a3a,shirt:0xe8e8e8,hair:0x1a1410},{skin:0xe6b894,pants:0x4a4f57,shirt:0x6c9c0c,hair:0x2a1d14}];
+   ppl.forEach((p,i)=>{const h=human(Object.assign({coat:1,s:1.9},looks[i]));h.g.position.set(p[0],.1,p[1]);h.g.rotation.y=p[2];scene.add(h.g);
+    // knipbord voor die bors, pen in die regterhand
+    const cb=new THREE.Group();cb.position.set(-.04,1.2,.3);cb.rotation.x=-.95;h.b.add(cb);bx(.26,.34,.02,brown,0,0,0,cb);bx(.22,.28,.012,white,0,0,.015,cb);bx(.08,.03,.02,M(0x9aa0a6),0,.16,.02,cb);
+    h.arms[0].rotation.set(-1.15,0,.35);h.arms[1].rotation.set(-1.0,0,-.3);
+    const pn=cy(.012,.012,.16,pen,0,-.66,.02,h.arms[1],6);pn.rotation.x=.6;
+    const ph=i*2.1;tick.push(dt=>{const t=performance.now()/1000+ph;h.arms[1].rotation.x=-1.0+Math.sin(t*6)*.06;h.arms[1].rotation.z=-.3+Math.sin(t*2.3)*.05;h.head.rotation.y=Math.sin(t*.35)*.5;h.head.rotation.x=.25+Math.sin(t*.5)*.1})})}
+
+  // ===== Projekte: Melior-bakkie (wit enkelkajuit) =====
+  const meliorTex=cTex(512,160,(g,W,H)=>{g.clearRect(0,0,W,H);g.font='bold 122px Arial, Helvetica, sans-serif';g.textBaseline='alphabetic';const y=128;
+   const a='mel',b='\u0131',c='or',wa=g.measureText(a).width,wb=g.measureText(b).width,wc=g.measureText(c).width,x0=(W-wa-wb-wc)/2;
+   g.fillStyle='#14306b';g.fillText(a,x0,y);g.fillText(b,x0+wa,y);g.fillText(c,x0+wa+wb,y);g.fillStyle='#f39200';g.beginPath();g.arc(x0+wa+wb/2,y-96,15,0,7);g.fill()});
+  {const S=1.35,bk=new THREE.Group();bk.position.set(74,.1,177.5);bk.rotation.y=-Math.PI/2;bk.scale.setScalar(S);scene.add(bk);
+   const wh=M(0xf7f7f5),blk=M(0x1c1c1c),glass=M(0x26313a),grey=M(0x6b6f73);
+   bx(1.5,.28,4.9,M(0x2a2a2a),0,.5,-.1,bk);
+   bx(1.8,.66,2.3,wh,0,.97,-1.45,bk);bx(1.78,.06,2.28,blk,0,1.33,-1.45,bk);
+   bx(1.8,.66,1.62,wh,0,.97,.46,bk);bx(1.72,.6,1.25,wh,0,1.6,.3,bk);
+   [-1,1].forEach(s=>bx(.02,.4,1.0,glass,s*.865,1.62,.38,bk));bx(1.6,.42,.02,glass,0,1.62,-.33,bk);
+   const ws=bx(1.62,.62,.04,glass,0,1.58,1.02,bk);ws.rotation.x=-.55;
+   bx(1.8,.5,1.38,wh,0,.95,1.96,bk);const bon=bx(1.76,.12,1.3,wh,0,1.23,1.92,bk);bon.rotation.x=.06;
+   bx(1.84,.42,.22,blk,0,.66,2.66,bk);bx(1.4,.22,.04,M(0x3a3a3a),0,1.0,2.66,bk);
+   [-1,1].forEach(s=>{bx(.36,.16,.06,M(0xdfe6ea),s*.66,1.06,2.66,bk);bx(.1,.42,.06,M(0xc4161c),s*.82,1.03,-2.61,bk);bx(.05,.04,.3,blk,s*.91,1.2,.55,bk);bx(.1,.12,.18,blk,s*.92,1.55,1.0,bk)});
+   bx(1.7,.14,.34,blk,0,.48,-2.74,bk);bx(.5,.1,.04,M(0xc4161c),0,1.36,-.34,bk);
+   [[1,1.55],[-1,1.55],[1,-1.5],[-1,-1.5]].forEach(q=>{const t=cy(.38,.38,.28,blk,q[0]*.8,.38,q[1],bk,16);t.rotation.z=Math.PI/2;const r=cy(.22,.22,.3,M(0xf0f0f0),q[0]*.8,.38,q[1],bk,14);r.rotation.z=Math.PI/2;const hb=cy(.08,.08,.31,grey,q[0]*.8,.38,q[1],bk,8);hb.rotation.z=Math.PI/2;
+    const ar=bx(.12,.08,.95,blk,q[0]*.86,.8,q[1],bk)});
+   const lm=new THREE.MeshLambertMaterial({map:meliorTex,transparent:true,alphaTest:.3});
+   [-1,1].forEach(s=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(1.45,.45),lm);p.position.set(s*.905,1.0,.42);p.rotation.y=s*Math.PI/2;bk.add(p)});
+   const tg=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.47),lm);tg.position.set(0,.98,-2.605);tg.rotation.y=Math.PI;bk.add(tg);
+   blocks.push([74-4.2*S,177.5-1.4*S,74+4.2*S,177.5+1.4*S])}
+
+  // ===== Projekte: twee mense wat grondmonsters trek (een wit, een bruin) =====
+  function sampler(look,route,ph){const h=human(Object.assign({s:1.8},look));scene.add(h.g);
+   const aug=new THREE.Group();h.b.add(aug);const red=M(0xc23a22),st=M(0x8a9196);cy(.025,.025,1.15,st,0,.575,0,aug,6);const tb=cy(.025,.025,.5,red,0,1.15,0,aug,6);tb.rotation.z=Math.PI/2;cy(.05,.04,.22,st,0,.11,0,aug,8);
+   const bu=new THREE.Group();h.arms[0].add(bu);bu.position.set(0,-.72,0);cy(.13,.11,.28,M(0xf2c200),0,-.1,0,bu,12);
+   let k=0,t=-ph,x=route[0][0],z=route[0][1];h.g.position.set(x,.1,z);const SPD=1.6;
+   tick.push(dt=>{dt=Math.min(dt,.1);t+=dt;const tg=route[(k+1)%route.length],dx=tg[0]-x,dz=tg[1]-z,d=Math.hypot(dx,dz);
+    if(t<0)return;
+    if(t<4.5){ // staan en trek 'n monster: boor in die grond in en uit
+     const u=t/4.5,dn=Math.sin(Math.min(1,u*1.25)*Math.PI);aug.position.set(.02,-.55*dn,.42);aug.rotation.y=t*5;h.b.rotation.x=.25*dn+.05;
+     h.arms[1].rotation.set(-.9+.4*dn,0,.15);h.arms[0].rotation.set(-.1,0,-.05);h.legs.forEach(l=>l.rotation.x*=.8);return}
+    h.b.rotation.x=0;aug.position.set(.36,.15,.12);aug.rotation.y=0;
+    if(d<.15){x=tg[0];z=tg[1];k=(k+1)%route.length;t=0;return}
+    const s=Math.min(d,SPD*dt);x+=dx/d*s;z+=dz/d*s;h.g.position.set(x,.1,z);h.g.rotation.y=Math.atan2(dx,dz);
+    const w=performance.now()/1000*6.5+ph;h.legs[0].rotation.x=Math.sin(w)*.5;h.legs[1].rotation.x=-Math.sin(w)*.5;h.arms[0].rotation.set(-Math.sin(w)*.15,0,-.08);h.arms[1].rotation.set(-.35+Math.sin(w)*.12,0,.12)});
+   return h}
+  // patatland (wit persoon) en peppadew-land (bruin persoon), elk in 'n W-patroon deur die land
+  sampler({skin:0xf1c7a5,pants:0x5b4a32,shirt:0x2f6a9a,hair:0x7a5230,hat:0xd9c79a},[[-8,187],[-3,208],[3,190],[9,209],[16,188],[9,209],[3,190],[-3,208]],0);
+  sampler({skin:0x8d5a3b,pants:0x3a4652,shirt:0xf07a1c,hair:0x16110d,hat:0x3a5f2a},[[56,135],[62,166],[69,138],[76,165],[82,137],[76,165],[69,138],[62,166]],2.2)}
+
  // gras: polle oor die oop veld, nie op paaie, geboue, lande of kampe nie (uitgesluit volgens elke voorwerp se voetspoor)
  {const GX0=-212,GZ0=-396,CS=2,NX=Math.ceil((334-GX0)/CS),NZ=Math.ceil((244-GZ0)/CS),occ=new Uint8Array(NX*NZ);
   const mark=(x0,z0,x1,z1)=>{const i0=Math.max(0,Math.floor((x0-GX0)/CS)),i1=Math.min(NX-1,Math.floor((x1-GX0)/CS)),j0=Math.max(0,Math.floor((z0-GZ0)/CS)),j1=Math.min(NZ-1,Math.floor((z1-GZ0)/CS));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)occ[j*NX+i]=1};
