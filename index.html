@@ -68,6 +68,44 @@ header.top{background:var(--brand);color:var(--brand-fg);margin-inline:-16px;pad
 .catmenu[aria-expanded="true"]{border-color:var(--accent)}
 .catmenu:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .catmenu[hidden]{display:none}
+/* foto-kaarte (toets by Bontera): prentjie van die one-pager bo, naam en kategorie onder */
+.list:has(> .item.pc){grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.item.pc{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;border-radius:14px;text-align:left}
+.item.pc .pth{display:block;aspect-ratio:1/1;overflow:hidden;background:#fff;border-bottom:3px solid var(--accent)}
+.item.pc .pth img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.item.pc .mark,.item.pc .tag{display:none}
+.item.pc .pth.wide{aspect-ratio:16/9}
+.item.pc .pth.wide img{object-position:center}
+.item.pc .selck{left:auto;right:5px}
+.item.pc.cvopen{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.cvlist.pcl{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;padding:10px}
+.cv.cvc{position:relative}
+.cv.cvc .selck{position:absolute;top:5px;right:5px;left:auto;z-index:2;width:22px;height:22px;box-sizing:border-box;border-radius:5px;border:2px solid #8a9a74;background:#fff;display:flex;align-items:center;justify-content:center;font:800 14px/1 Arial,sans-serif;color:#fff;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.35);padding:0;margin:0}
+.cv.cvc.sel{box-shadow:0 0 0 3px #5c9a1b}
+.cv.cvc.sel .selck{background:#5c9a1b;border-color:#8fc33a}
+.cvlist .cv.cvc{padding:0;border-left:0;background:#cfe6a8;border-radius:10px;overflow:hidden;align-items:stretch;gap:0}
+.cv.cvc .pth{display:block;aspect-ratio:1/1;overflow:hidden;background:#fff;border-bottom:3px solid var(--accent)}
+.cv.cvc .pth img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.cv.cvc .cvn{padding:6px 8px 0;font-size:.9rem;line-height:1.2}
+.cv.cvc .cvt{padding:2px 8px 8px;font-size:.74rem;line-height:1.2}
+@media (max-width:600px){.cvlist.pcl{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px}.cv.cvc .cvn{font-size:.8rem;padding:5px 6px 0}.cv.cvc .cvt{font-size:.68rem;padding:2px 6px 6px}}
+.item.pc .pth.hyp{background-image:url(img/hy-gewasse.webp?v=1);background-repeat:no-repeat;border-bottom-color:var(--accent)}
+.item.pc.hys .name .sub{display:none}
+.item.pc.hys .name{text-align:center}
+.item.pc .pth.ph{display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#34492a,#1c2914);color:#fff;font-weight:700;font-size:.95rem;text-align:center;padding:8px}
+.item.pc .name{padding:8px 10px 10px;font-size:1rem;line-height:1.2;white-space:normal}
+.item.pc .name .sub{display:block;margin-top:4px;font-size:.9rem;white-space:normal}
+.item.pc:hover,.item.pc:focus-visible{border-color:var(--accent)}
+@media (max-width:600px){.list:has(> .item.pc){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.item.pc{border-radius:10px}.item.pc .name{padding:6px 7px 8px;font-size:.85rem}.item.pc .name .sub{font-size:.74rem}}
+/* knoppie aan die regterkant wat saam met die scroll bly staan en die kategorieë oopmaak */
+.catside{position:fixed;right:5px;top:50%;transform:translateY(-50%);z-index:5;width:26px;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;border:1px solid rgba(255,255,255,.28);border-radius:13px;background:linear-gradient(180deg,#ff8f33 0%,#ff6a06 55%,#d65200 100%);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 8px rgba(0,0,0,.35)}
+.catside.drag{cursor:grabbing;box-shadow:-4px 6px 20px rgba(0,0,0,.45)}
+.catside span{box-shadow:0 1px 1px rgba(0,0,0,.25)}
+.catbub{position:fixed;right:40px;z-index:5;transform:translateY(-50%);max-width:min(70vw,320px);padding:9px 14px;border-radius:12px;background:linear-gradient(180deg,#ff7a1a,#d65200);color:#fff;font-weight:700;font-size:.98rem;line-height:1.25;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .25s}
+.catbub.on{opacity:1}
+.catside span{display:block;width:12px;height:2.5px;border-radius:2px;background:#fff}
+.catside[hidden]{display:none}
+.catside:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #chips.chips:not(.open){display:none!important}
 #chips.chips.open{display:flex!important;flex-direction:column;align-items:stretch;gap:4px;position:fixed;z-index:4;width:min(250px,calc(100vw - 32px));max-width:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0;padding:8px;background:var(--brand) no-repeat 0 0/100% 100%;border:1px solid var(--accent);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
 #chips.chips.open .chip{display:flex;justify-content:space-between;align-items:center;text-align:left;white-space:normal;border-radius:7px;padding:7px 12px;min-height:0;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.35);flex:none}
@@ -399,28 +437,51 @@ kunsmisprogramme</span></button><button type="button" class="tlcard" id="tlmk"><
     <p class="meta" id="meta"></p>
     <button type="button" id="dlall" class="dlall" hidden></button>
   </div>
+  <button type="button" id="catside" class="catside" aria-controls="chips" aria-label="Kategorieë" title="Kategorieë" hidden><span></span><span></span><span></span></button>
   <button type="button" id="catmenu" class="catmenu" aria-expanded="false" aria-controls="chips" aria-label="Kategorieë" title="Kategorieë"><span></span><span></span><span></span></button>
   <nav class="chips" id="chips" aria-label="Gewasse"></nav>
   <script>
   /* kategorieë: drie strepies; klik wys al die subkategorieë onder mekaar */
-  (function(){var b=document.getElementById('catmenu'),c=document.getElementById('chips');if(!b||!c)return;
+  (function(){var b=document.getElementById('catmenu'),c=document.getElementById('chips'),sb=document.getElementById('catside'),fromSide=false;if(!b||!c)return;
    function af(){var t=document.querySelector('#langs [aria-selected="true"]');return !t||t.getAttribute('data-lang')!=='en'}
-   function lab(){var n=af()?'Kategorieë':'Categories';b.setAttribute('aria-label',n);b.title=n}
-   function place(){var r=b.getBoundingClientRect(),h=document.querySelector('header.top'),hb=h?h.getBoundingClientRect().bottom:0,t=Math.max(r.bottom+6,hb+8,8);c.style.top=t+'px';c.style.left=Math.max(8,r.left)+'px';c.style.maxHeight=(innerHeight-t-12)+'px'}
+   function lab(){var n=af()?'Kategorieë':'Categories';b.setAttribute('aria-label',n);b.title=n;if(sb){sb.setAttribute('aria-label',n);sb.title=n}}
+   function place(){var r=b.getBoundingClientRect(),h=document.querySelector('header.top'),hb=h?h.getBoundingClientRect().bottom:0,t=Math.max(r.bottom+6,hb+8,8),L=Math.max(8,r.left);
+    if(fromSide||r.bottom<hb+8){t=Math.max(hb+8,8);L=Math.max(8,innerWidth-Math.min(250,innerWidth-32)-58)}
+    c.style.top=t+'px';c.style.left=L+'px';c.style.maxHeight=(innerHeight-t-12)+'px'}
    /* watermerk: Nylverspreiders-logo skuins van links onder na regs bo, so groot soos die lys */
    var wm=new Image();wm.onload=function(){if(c.classList.contains('open'))wmark()};wm.src='img/logos/nylverspreiders-wit2.png';
    function wmark(){var w=c.clientWidth,h=c.clientHeight;if(!w||!h||!wm.naturalWidth)return;var k=w+'x'+h;if(c._wk===k)return;
     try{var r=Math.min(2,devicePixelRatio||1),cv=document.createElement('canvas');cv.width=Math.round(w*r);cv.height=Math.round(h*r);var g=cv.getContext('2d');g.scale(r,r);
      var a=Math.atan2(h,w),L=Math.min(Math.hypot(w,h)*.8,w/Math.cos(a)*.95),sc=L/wm.naturalWidth;g.translate(w/2,h/2);g.rotate(-a);g.globalAlpha=.2;g.drawImage(wm,-L/2,-wm.naturalHeight*sc/2,L,wm.naturalHeight*sc);
      c.style.backgroundImage='url('+cv.toDataURL('image/png')+')';c._wk=k}catch(e){}}
-   function set(o){if(o)place();c.classList.toggle('open',o);b.setAttribute('aria-expanded',o?'true':'false');if(o)requestAnimationFrame(wmark)}
+   function set(o){if(o)place();c.classList.toggle('open',o);b.setAttribute('aria-expanded',o?'true':'false');if(sb)sb.setAttribute('aria-expanded',o?'true':'false');if(o)requestAnimationFrame(wmark)}
    addEventListener('resize',function(){if(c.classList.contains('open')){place();requestAnimationFrame(wmark)}});
-   b.addEventListener('click',function(){set(!c.classList.contains('open'))});
+   b.addEventListener('click',function(){fromSide=false;set(!c.classList.contains('open'))});
+   if(sb)sb.addEventListener('click',function(e){if(sb._drag){sb._drag=0;e.preventDefault();e.stopPropagation();return}var o=c.classList.contains('open');fromSide=true;set(!o)});
+   /* syknoppie: sleep op en af om deur die verskaffer te rol; wys by watter afdeling jy is */
+   if(sb)(function(){var bub=document.createElement('div');bub.className='catbub';bub.setAttribute('aria-hidden','true');document.body.appendChild(bub);
+    var BH=54,act=false,y0=0,st=null,ht;
+    function hb(){var h=document.querySelector('header.top');return h?Math.max(0,h.getBoundingClientRect().bottom):0}
+    function lim(){var a=hb()+8,z=innerHeight-BH-12;return [a,Math.max(a,z)]}
+    function room(){return Math.max(0,document.documentElement.scrollHeight-innerHeight)}
+    function setTop(t){sb.style.top=t+'px';sb.style.transform='none';bub.style.top=(t+BH/2)+'px'}
+    function follow(){if(sb.hidden||act)return;var L=lim(),m=room();if(m<40){sb.style.top='';sb.style.transform='';return}setTop(L[0]+(L[1]-L[0])*Math.min(1,scrollY/m))}
+    function sect(){var g=document.querySelectorAll('#out section.group'),y=hb()+24,cur=g[0];for(var i=0;i<g.length;i++){if(g[i].getBoundingClientRect().top<=y)cur=g[i];else break}
+     if(!cur)return '';var h=cur.querySelector('h2');if(!h)return '';var t='';h.childNodes.forEach(function(n){if(n.nodeType===3)t+=n.textContent});return (t.trim()||h.textContent.trim())}
+    function show(){var t=sect();bub.textContent=t;bub.classList.toggle('on',!!t)}
+    addEventListener('scroll',function(){follow();if(act)show()},{passive:true});addEventListener('resize',follow);
+    var mo=new MutationObserver(function(){setTimeout(follow,60);setTimeout(follow,400)});mo.observe(sb,{attributes:true,attributeFilter:['hidden']});mo.observe(c,{childList:true});var oo=document.getElementById('out');if(oo)mo.observe(oo,{childList:true});
+    sb.addEventListener('pointerdown',function(e){if(e.button>0)return;st={y:e.clientY,t:sb.getBoundingClientRect().top};try{sb.setPointerCapture(e.pointerId)}catch(x){}});
+    sb.addEventListener('pointermove',function(e){if(!st)return;var d=e.clientY-st.y;if(!act&&Math.abs(d)<6)return;
+     if(!act){act=true;sb.classList.add('drag');if(c.classList.contains('open'))set(false);clearTimeout(ht)}
+     e.preventDefault();var L=lim(),t=Math.min(L[1],Math.max(L[0],st.t+d));setTop(t);var m=room();if(L[1]>L[0])scrollTo(0,m*(t-L[0])/(L[1]-L[0]));show()});
+    function end(){if(!st)return;st=null;if(act){act=false;sb._drag=1;setTimeout(function(){sb._drag=0},400);sb.classList.remove('drag');ht=setTimeout(function(){bub.classList.remove('on')},900);follow()}}
+    sb.addEventListener('pointerup',end);sb.addEventListener('pointercancel',end);follow()})();
    /* klik enige ander plek: maak toe (en daardie klik doen niks anders nie) */
-   document.addEventListener('click',function(e){if(!c.classList.contains('open'))return;var t=e.target;if(c.contains(t)||b.contains(t))return;if(t.closest&&t.closest('header.top'))return;e.preventDefault();e.stopPropagation();set(false)},true);
+   document.addEventListener('click',function(e){if(!c.classList.contains('open'))return;var t=e.target;if(c.contains(t)||b.contains(t)||(sb&&sb.contains(t)))return;if(t.closest&&t.closest('header.top'))return;e.preventDefault();e.stopPropagation();set(false)},true);
    c.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.chip');if(a&&!/Wys alles|Show all/.test(a.textContent))set(false)});
    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&c.classList.contains('open')){set(false);b.focus()}});
-   function sync(){b.hidden=!c.children.length;if(b.hidden)set(false);lab()}
+   function sync(){b.hidden=!c.children.length;if(sb)sb.hidden=b.hidden;if(b.hidden)set(false);lab()}
    new MutationObserver(sync).observe(c,{childList:true});sync();
    document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.brand,#langs .tab');if(t)setTimeout(function(){set(false);lab()},0)},true)})();
   </script>
@@ -535,11 +596,19 @@ kunsmisprogramme</span></button><button type="button" class="tlcard" id="tlmk"><
     el0.appendChild(document.createTextNode(txt.slice(m.index+m[0].length,b)+(b<txt.length?'\u2026':'')));
   }
   function rank(h){return h.map(function(v,i){return [v,i]}).sort(function(a,b){return (b[0][0]._sc-a[0][0]._sc)||(a[1]-b[1])}).map(function(v){return v[0]})}
+  var PCARD={ag:1,bo:1,hy:1,me:1,ty:1,ka:1,qu:1,tt:1,as:1,wi:1,hp:1,ju:1,so:1,nv:1};
+  /* Hygrotech-saad: foto van die gewas (uit die eerste kultivar se one-pager), in een prent img/hy-gewasse.webp */
+  var HYT={"c":8,"r":8,"i":{"img/hygrotech-af/saad/beet/crimson-globe.webp":0,"img/hygrotech-af/saad/blomkool/bergen-1103-f1.webp":1,"img/hygrotech-af/saad/boerenkool/cavolo-nero.webp":2,"img/hygrotech-af/saad/botterskorsie/waltham.webp":3,"img/hygrotech-af/saad/brandrissie/arati-f1.webp":4,"img/hygrotech-af/saad/broccoli/abrams-f1.webp":5,"img/hygrotech-af/saad/eiervrug/black-beauty.webp":6,"img/hygrotech-af/saad/ertjie/ambassador.webp":7,"img/hygrotech-af/saad/groenboontjie/dakar.webp":8,"img/hygrotech-af/saad/komkommer/ashley.webp":9,"img/hygrotech-af/saad/kool/battleship-f1.webp":10,"img/hygrotech-af/saad/kruie/american-long-standing.webp":11,"img/hygrotech-af/saad/look/carentan.webp":12,"img/hygrotech-af/saad/murgpampoentjie/hy-green-f1.webp":13,"img/hygrotech-af/saad/okra/clemson-spineless.webp":14,"img/hygrotech-af/saad/pampoen/bush-grey-f1.webp":15,"img/hygrotech-af/saad/papaja/red-lady.webp":16,"img/hygrotech-af/saad/paprika/papri-excell.webp":17,"img/hygrotech-af/saad/pattypan-hubbard/lemon-sun-f1.webp":18,"img/hygrotech-af/saad/raap/early-purple-top.webp":19,"img/hygrotech-af/saad/radys/cherry-bell.webp":20,"img/hygrotech-af/saad/snybeet/fordhook-giant.webp":21,"img/hygrotech-af/saad/soetrissie/blaine-f1.webp":22,"img/hygrotech-af/saad/spanspek/avenger-f1.webp":23,"img/hygrotech-af/saad/spinasie/kiowa-f1.webp":24,"img/hygrotech-af/saad/suikermielie/sherbet-f1.webp":25,"img/hygrotech-af/saad/tamatie/1722-f1.webp":26,"img/hygrotech-af/saad/ui/bondie-brown.webp":27,"img/hygrotech-af/saad/waatlemoen/all-sweet.webp":28,"img/hygrotech-af/saad/weiding/rhodesgras-katambora.webp":29,"img/hygrotech-af/saad/wortel/dorado-f1.webp":30,"img/hygrotech/seeds/beetroot/crimson-globe.webp":31,"img/hygrotech/seeds/brinjal/black-beauty.webp":32,"img/hygrotech/seeds/broccoli/abrams-f1.webp":33,"img/hygrotech/seeds/butternut/waltham.webp":34,"img/hygrotech/seeds/cabbage/battleship-f1.webp":35,"img/hygrotech/seeds/carrot/dorado-f1.webp":36,"img/hygrotech/seeds/cauliflower/bergen-1103-f1.webp":37,"img/hygrotech/seeds/cucumber/ashley.webp":38,"img/hygrotech/seeds/green-bean/dakar.webp":39,"img/hygrotech/seeds/herbs/american-long-standing.webp":40,"img/hygrotech/seeds/hot-pepper/arati-f1.webp":41,"img/hygrotech/seeds/kale/cavolo-nero.webp":42,"img/hygrotech/seeds/leek/carentan.webp":43,"img/hygrotech/seeds/marrow/hy-green-f1.webp":44,"img/hygrotech/seeds/melon/avenger-f1.webp":45,"img/hygrotech/seeds/okra/clemson-spineless.webp":46,"img/hygrotech/seeds/onion/bondie-brown.webp":47,"img/hygrotech/seeds/papaya/red-lady.webp":48,"img/hygrotech/seeds/paprika/papri-excell.webp":49,"img/hygrotech/seeds/pastures/rhodesgras-katambora.webp":50,"img/hygrotech/seeds/pea/ambassador.webp":51,"img/hygrotech/seeds/pumpkin/bush-grey-f1.webp":52,"img/hygrotech/seeds/radish/cherry-bell.webp":53,"img/hygrotech/seeds/scallop-hubbard/lemon-sun-f1.webp":54,"img/hygrotech/seeds/spinach/kiowa-f1.webp":55,"img/hygrotech/seeds/sweet-pepper/blaine-f1.webp":56,"img/hygrotech/seeds/sweetcorn/sherbet-f1.webp":57,"img/hygrotech/seeds/swiss-chard/fordhook-giant.webp":58,"img/hygrotech/seeds/tomato/1722-f1.webp":59,"img/hygrotech/seeds/turnip/early-purple-top.webp":60,"img/hygrotech/seeds/watermelon/all-sweet.webp":61}}; /* verskaffers wat foto-kaarte kry (toets: net Bontera) */
   function tab(it,crop,K,showSrc,list){
     var isPdf=it.k==='pdf', isSoon=it.k==='soon', c, t=T[ui()], spg0=inSearch?(it._spg||0):0;
     if(isSoon){c=el('div','item soon')}
     else if(isPdf){c=el('a','item');c.href=it.f;c.target='_blank';c.rel='noopener'}
     else{c=el('button','item');c.type='button';c.addEventListener('click',function(){if(brandOf(K)==='hy'&&it.p.length>1){if(!inSearch&&it.pn)toggleCv(c,it);else openViewer([it],0,spg0)}else{var L2=list;if(inSearch){var G=(DATA[K]||[]).filter(function(g){return g.c===crop&&g.i.indexOf(it)>=0})[0];if(G){L2=G.i.filter(function(x){return x.k==='img'});L2.forEach(function(x){x._crop=crop;x._key=K})}}openViewer(L2,Math.max(0,L2.indexOf(it)),spg0)}})}
+    if(PCARD[brandOf(K)]&&!inSearch){c.classList.add('pc');var tw=el('span','pth'),hq=(it.k==='img'&&it.p&&it.p[0])?HYT.i[it.p[0]]:null;
+     if(hq!=null){c.classList.add('hys');tw.classList.add('hyp');tw.style.backgroundSize=(HYT.c*100)+'% '+(HYT.r*100)+'%';tw.style.backgroundPosition=((hq%HYT.c)/(HYT.c-1)*100)+'% '+(Math.floor(hq/HYT.c)/(HYT.r-1)*100)+'%'}
+     else if(it.k==='img'&&it.p&&it.p[0]){var ti=new Image();ti.alt='';ti.loading='lazy';ti.decoding='async';ti.onload=function(){if(ti.naturalWidth>ti.naturalHeight*1.2)tw.classList.add('wide')};ti.src=it.p[0];tw.appendChild(ti)}
+     else{tw.classList.add('ph');tw.appendChild(el('span','phx',isSoon?t.soon:isPdf?t.pdf:''))}
+     c.appendChild(tw)}
     var m=el('span','mark'), li=new Image();li.src=MARKS[brandOf(K)];li.alt=brandOf(K)==='ag'?'Agricol':srcName(K);m.appendChild(li);c.appendChild(m);
     var np=(isPdf||isSoon)?1:it.p.length;
     var n=el('span','name',it.n);n.appendChild(el('span','sub',(inSearch&&it._m?it._m+' \u00b7 ':'')+(isSoon?(it.a||crop):(it.s||crop))+(showSrc?' \u00b7 '+srcName(K):'')));c.appendChild(n);
@@ -555,12 +624,15 @@ kunsmisprogramme</span></button><button type="button" class="tlcard" id="tlmk"><
     var s=1.25;root.style.setProperty('--tks',s);while(over()&&s>0.7){s-=0.01;root.style.setProperty('--tks',s.toFixed(2))}}
   window.addEventListener('resize',function(){clearTimeout(window._tkT);window._tkT=setTimeout(tkAlign,150)});
   // Hygrotech: tap a crop to list its cultivars, then tap a cultivar to open its page
-  function toggleCv(c,it){var nx=c.nextElementSibling,open=nx&&nx.classList.contains('cvlist');
+  function toggleCv(c,it){var open=c.classList.contains('cvopen'),pc=c.classList.contains('pc');
     document.querySelectorAll('.cvlist').forEach(function(x){x.remove()});document.querySelectorAll('.item.cvopen').forEach(function(x){x.classList.remove('cvopen')});
-    if(open)return;c.classList.add('cvopen');var box=el('div','cvlist');
-    it.pn.forEach(function(nm,i){var b=el('button','cv');b.type='button';b.appendChild(el('span','cvn',nm));if(it.pt&&it.pt[i])b.appendChild(el('span','cvt',it.pt[i]));
+    if(open)return;c.classList.add('cvopen');var box=el('div','cvlist'+(pc?' pcl':''));
+    it.pn.forEach(function(nm,i){var b=el('button','cv'+(pc?' cvc':''));b.type='button';
+      if(pc&&it.p[i]){var tw=el('span','pth'),ti=new Image();ti.alt='';ti.decoding='async';tw.appendChild(ti);b.appendChild(tw);resolve(it.p[i]).then(function(u){ti.src=u})}
+      b.appendChild(el('span','cvn',nm));if(it.pt&&it.pt[i])b.appendChild(el('span','cvt',it.pt[i]));
       b.addEventListener('click',function(){openViewer([it],0,i)});box.appendChild(b)});
-    c.parentNode.insertBefore(box,c.nextSibling)}
+    var r=c;if(pc)while(r.nextElementSibling&&r.nextElementSibling.classList.contains('item')&&r.nextElementSibling.offsetTop===c.offsetTop)r=r.nextElementSibling;
+    r.parentNode.insertBefore(box,r.nextSibling);if(pc&&box.scrollIntoView)setTimeout(function(){var bb=box.getBoundingClientRect();if(bb.bottom>innerHeight)box.scrollIntoView({block:'nearest',behavior:'smooth'})},30)}
   function fitNames(root){(root||document).querySelectorAll('.item .name').forEach(function(n){var it=n.parentNode;it.classList.remove('stack');n.style.fontSize='';if(!n.offsetParent)return;
     var f0=parseFloat(getComputedStyle(n).fontSize),f=f0,ov=function(){return n.scrollWidth>n.clientWidth+1};
     while(ov()&&f>f0*0.86){f-=0.5;n.style.fontSize=f+'px'}
