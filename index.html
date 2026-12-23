@@ -69,7 +69,7 @@ header.top{background:var(--brand);color:var(--brand-fg);margin-inline:-16px;pad
 .catmenu:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .catmenu[hidden]{display:none}
 #chips.chips:not(.open){display:none!important}
-#chips.chips.open{display:flex!important;flex-direction:column;align-items:stretch;gap:4px;position:fixed;z-index:4;width:min(250px,calc(100vw - 32px));max-width:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0;padding:8px;background:linear-gradient(color-mix(in srgb,var(--brand) 80%,transparent),color-mix(in srgb,var(--brand) 80%,transparent)),url(img/logos/nylverspreiders-wit2.png) center 55%/88% auto no-repeat,var(--brand);border:1px solid var(--accent);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+#chips.chips.open{display:flex!important;flex-direction:column;align-items:stretch;gap:4px;position:fixed;z-index:4;width:min(250px,calc(100vw - 32px));max-width:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0;padding:8px;background:var(--brand) no-repeat 0 0/100% 100%;border:1px solid var(--accent);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
 #chips.chips.open .chip{display:flex;justify-content:space-between;align-items:center;text-align:left;white-space:normal;border-radius:7px;padding:7px 12px;min-height:0;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.35);flex:none}
 #chips.chips.open .chip:hover{background:rgba(255,255,255,.22);border-color:var(--accent)}
 #chips.chips.open .chip small{color:rgba(255,255,255,.75)}
@@ -404,8 +404,14 @@ kunsmisprogramme</span></button><button type="button" class="tlcard" id="tlmk"><
    function af(){var t=document.querySelector('#langs [aria-selected="true"]');return !t||t.getAttribute('data-lang')!=='en'}
    function lab(){var n=af()?'Kategorieë':'Categories';b.setAttribute('aria-label',n);b.title=n}
    function place(){var r=b.getBoundingClientRect(),h=document.querySelector('header.top'),hb=h?h.getBoundingClientRect().bottom:0,t=Math.max(r.bottom+6,hb+8,8);c.style.top=t+'px';c.style.left=Math.max(8,r.left)+'px';c.style.maxHeight=(innerHeight-t-12)+'px'}
-   function set(o){if(o)place();c.classList.toggle('open',o);b.setAttribute('aria-expanded',o?'true':'false')}
-   addEventListener('resize',function(){if(c.classList.contains('open'))place()});
+   /* watermerk: Nylverspreiders-logo skuins van links onder na regs bo, so groot soos die lys */
+   var wm=new Image();wm.onload=function(){if(c.classList.contains('open'))wmark()};wm.src='img/logos/nylverspreiders-wit2.png';
+   function wmark(){var w=c.clientWidth,h=c.clientHeight;if(!w||!h||!wm.naturalWidth)return;var k=w+'x'+h;if(c._wk===k)return;
+    try{var r=Math.min(2,devicePixelRatio||1),cv=document.createElement('canvas');cv.width=Math.round(w*r);cv.height=Math.round(h*r);var g=cv.getContext('2d');g.scale(r,r);
+     var a=Math.atan2(h,w),L=Math.min(Math.hypot(w,h)*.8,w/Math.cos(a)*.95),sc=L/wm.naturalWidth;g.translate(w/2,h/2);g.rotate(-a);g.globalAlpha=.2;g.drawImage(wm,-L/2,-wm.naturalHeight*sc/2,L,wm.naturalHeight*sc);
+     c.style.backgroundImage='url('+cv.toDataURL('image/png')+')';c._wk=k}catch(e){}}
+   function set(o){if(o)place();c.classList.toggle('open',o);b.setAttribute('aria-expanded',o?'true':'false');if(o)requestAnimationFrame(wmark)}
+   addEventListener('resize',function(){if(c.classList.contains('open')){place();requestAnimationFrame(wmark)}});
    b.addEventListener('click',function(){set(!c.classList.contains('open'))});
    /* klik enige ander plek: maak toe (en daardie klik doen niks anders nie) */
    document.addEventListener('click',function(e){if(!c.classList.contains('open'))return;var t=e.target;if(c.contains(t)||b.contains(t))return;if(t.closest&&t.closest('header.top'))return;e.preventDefault();e.stopPropagation();set(false)},true);
