@@ -529,7 +529,7 @@ kunsmisprogramme</span></button><button type="button" class="tlcard" id="tlmk"><
       if(r.status===206)return r.arrayBuffer().then(function(b){if(b.byteLength!==p[2])throw 0;return mk(b)});
       if(r.ok){packP[p[0]]=r.arrayBuffer();return whole()}throw 0}).catch(function(){delete urlP[f];return whole()});
   }
-  var MARKS = {ag:'img/logos/agricol-v4.png?v=2', me:'img/logos/agrilibrium.png?v=2', bo:'img/logos/bontera.png?v=2', hy:'img/logos/hygrotech.png?v=2', ty:'img/logos/typhoon.png?v=2',ju:'img/logos/juava.png?v=2',hp:'img/logos/hipro.png',so:'img/logos/soygro.png?v=2',ka:'img/logos/kalkor.png?v=2',qu:'img/logos/quantum.png?v=2',tt:'img/logos/triotrade.png?v=2',as:'img/logos/agrisol.png',nv:'img/logos/nvirotek.png',gr:'img/logos/agrisol.png',s2:'img/logos/agrisol.png',dm:'img/logos/agrisol.png',wa:'img/logos/nvirotek.png',sp:'img/logos/nylverspreiders.png?v=2',kp:'img/logos/nylverspreiders.png?v=2',tk:'img/logos/nylverspreiders.png?v=2',id:'img/logos/nylverspreiders.png?v=2',wi:'img/logos/winfert.png?v=2'};
+  var MARKS = {ag:'img/logos/agricol-v4.png?v=3', me:'img/logos/agrilibrium.png?v=3', bo:'img/logos/bontera.png?v=3', hy:'img/logos/hygrotech.png?v=3', ty:'img/logos/typhoon.png?v=3',ju:'img/logos/juava.png?v=3',hp:'img/logos/hipro.png',so:'img/logos/soygro.png?v=3',ka:'img/logos/kalkor.png?v=3',qu:'img/logos/quantum.png?v=3',tt:'img/logos/triotrade.png?v=2',as:'img/logos/agrisol.png?v=3',nv:'img/logos/nvirotek.png',gr:'img/logos/agrisol.png?v=3',s2:'img/logos/agrisol.png?v=3',dm:'img/logos/agrisol.png?v=3',wa:'img/logos/nvirotek.png',sp:'img/logos/nylverspreiders.png?v=3',kp:'img/logos/nylverspreiders.png?v=3',tk:'img/logos/nylverspreiders.png?v=3',id:'img/logos/nylverspreiders.png?v=3',wi:'img/logos/winfert.png?v=3'};
   function brandOf(K){return K.length>2?K.slice(0,2):'ag'}
   function srcName(K){var b=brandOf(K);return b==='me'?'Agrilibrium':b==='bo'?'Bontera':b==='hy'?'Hygrotech':b==='ty'?'Typhoon':b==='ju'?'Juava':b==='wi'?'Winfert':b==='hp'?'HI-PRO':b==='so'?'Soygro':b==='ka'?'Kalkor':b==='qu'?'Quantum':b==='tt'?'Triotrade':b==='as'||b==='gr'||b==='s2'||b==='dm'?'Agrisol':b==='nv'||b==='wa'?'NviroTek':b==='tk'||b==='id'||b==='sp'||b==='kp'?'Nylverspreiders':'Agricol'}
   var T = {
@@ -1249,7 +1249,7 @@ kunsmisprogramme</span></button><button type="button" class="tlcard" id="tlmk"><
     if(st==='home'||!st){if(!app.hidden)_home()}});
   BR.forEach(function(b){
     var c=el('button','hm-card');c.type='button';
-    var lg=el('span','lg'+(b[0]==='ag'?' big':'')),im=new Image();im.src='img/logos/'+b[2]+'.png?v=2';im.alt=b[1];lg.appendChild(im);c.appendChild(lg);var nm=el('span','nm',(BD[b[0]]||{})[lang]||b[1]);nm.setAttribute('data-b',b[0]);c.appendChild(nm);
+    var lg=el('span','lg'+(b[0]==='ag'?' big':'')),im=new Image();im.src='img/logos/'+b[2]+'.png?v=3';im.alt=b[1];lg.appendChild(im);c.appendChild(lg);var nm=el('span','nm',(BD[b[0]]||{})[lang]||b[1]);nm.setAttribute('data-b',b[0]);c.appendChild(nm);
     c.addEventListener('click',function(){openBrand(b[0])});hg.appendChild(c);
   });
   document.querySelectorAll('#svclist button').forEach(function(b){b.addEventListener('click',function(){openBrand(b.getAttribute('data-svc'))})});
@@ -1708,7 +1708,7 @@ function npCard(a){let c=$('npcard');if(!c){c=document.createElement('div');c.id
  c.setAttribute('aria-label',title);c.querySelector('.npx').setAttribute('aria-label',en?'Close':'Maak toe');
  const go=c.querySelector('.npgo');go.textContent='';(NPBR[sup]||[]).forEach(b=>{const img=document.querySelector('#hmgrid .hm-card img[alt="'+b+'"]');if(!img)return;const btn=document.createElement('button');btn.type='button';btn.textContent=en?'See '+b+' products':'Sien '+b+' se produkte';btn.addEventListener('click',()=>{npHide();img.closest('button').click()});go.appendChild(btn)});
  go.hidden=!go.childNodes.length;c.hidden=false}
-function npLogos(){if(window.__npLogos)return Promise.resolve();const o=window.__npLogos={};return Promise.race([Promise.all(['agricol','hygrotech','juava','kalkor','typhoon','winfert','hipro','agrilibrium','bontera','soygro','quantum'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{o[n]=i;r()};i.onerror=r;i.src=['hipro','agrilibrium','bontera','soygro','quantum'].includes(n)?'img/logos/'+n+'.png':'img/np/'+n+'.jpg?v=2'}))),new Promise(r=>setTimeout(r,6000))])}
+function npLogos(){if(window.__npLogos)return Promise.resolve();const o=window.__npLogos={};return Promise.race([Promise.all(['agricol','hygrotech','juava','kalkor','typhoon','winfert','hipro','agrilibrium','bontera','soygro','quantum'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{o[n]=i;r()};i.onerror=r;i.src=['hipro','agrilibrium','bontera','soygro','quantum'].includes(n)?'img/logos/'+n+'.png?v=3':'img/np/'+n+'.jpg?v=3'}))),new Promise(r=>setTimeout(r,6000))])}
 
 $('fmpanel').addEventListener('click',e=>{if(e.target.id==='fmpanel')closePanel()});
 
@@ -1719,7 +1719,7 @@ function start(){if(running||!built)return;running=true;clock.getDelta();resize(
 function resize(){if(!renderer)return;const w=farm.clientWidth,h=farm.clientHeight;FW=w;FH=h;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 window.addEventListener('resize',resize);
 const PF={busy:false,n:0,acc:0,cnt:0,pr:1,max:1,min:.75,last:0,force:true,
- init(){const d=devicePixelRatio||1;this.max=Math.min(d,2);this.pr=Math.min(d,1.5);this.min=Math.min(d,1)*.75;renderer.setPixelRatio(this.pr);renderer.shadowMap.autoUpdate=false;this.last=performance.now()},
+ init(){const d=devicePixelRatio||1;this.max=Math.min(d,2);this.pr=Math.min(d,2);this.min=Math.min(d,1);renderer.setPixelRatio(this.pr);renderer.shadowMap.autoUpdate=false;this.last=performance.now()},
  frame(){const now=performance.now(),ft=now-this.last;this.last=now;this.n++;renderer.shadowMap.needsUpdate=this.force||(!this.busy&&this.n%6===0);this.force=false;
   if(ft>250)return;this.acc+=ft;this.cnt++;if(this.cnt<40)return;const avg=this.acc/this.cnt;this.acc=this.cnt=0;
   if(avg>22&&this.pr>this.min){this.pr=Math.max(this.min,this.pr-.15);renderer.setPixelRatio(this.pr);resize();this.force=true}
@@ -1760,10 +1760,10 @@ function build(){
  const M=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
  const box=(w,h,d,m,x,y,z,p)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;(p||scene).add(o);return o};
  const cyl=(r1,r2,h,m,x,y,z,p,s)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,s||10),m);o.position.set(x,y,z);o.castShadow=true;(p||scene).add(o);return o};
- const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return {t,g,c}};
- const logo=new Image();const logoTex=new THREE.Texture(logo);logoTex.anisotropy=8;
+ const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=16;return {t,g,c}};
+ const logo=new Image();const logoTex=new THREE.Texture(logo);logoTex.anisotropy=16;
  const logoMat=new THREE.MeshBasicMaterial({map:logoTex,transparent:true,alphaTest:.25});
- const logoMatFor=src=>{const im=new Image();const tx=new THREE.Texture(im);tx.anisotropy=8;im.onload=()=>{tx.needsUpdate=true};im.src=src;return new THREE.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.25})};
+ const logoMatFor=src=>{const im=new Image();const tx=new THREE.Texture(im);tx.anisotropy=16;im.onload=()=>{tx.needsUpdate=true};im.src=src;return new THREE.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.25})};
  const LW=472/1024;
  function logoAt(g,mat,w,x,y,z,ry){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*(mat.userData.ar||LW)),mat);m.position.set(x,y,z);m.rotation.y=ry||0;g.add(m);return m}
  function wallLogos(g,mat,w,d,h,front){logoAt(g,mat,front,0,(h+7.4)/2,d/2+.27);[-1,1].forEach(s=>logoAt(g,mat,Math.min(d-3,w*.62),s*(w/2+.27),h*.5,0,s*Math.PI/2));logoAt(g,mat,Math.min(w-4,20),0,h*.5,-d/2-.27,Math.PI)}
@@ -3016,7 +3016,7 @@ const F = Object.fromEntries(AREAS.map(a => [a.name, a]));
 // ---------- textures ----------
 function canvasTex(w, h, draw, rep) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
   if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); }
   return t;
 }
@@ -3073,7 +3073,7 @@ function glassFront(w, h, x, y, z, p, cols = 6, rows = 2, ry = 0) {
   return g;
 }
 function rollerDoor(w, h, x, z, p, ry = 0) { const d = box(w, h, 0.06, M(0x8d949b, { map: corr, metal: 0.4, rough: 0.5 }), x, 0, z, p, { uv: [1, h * 3] }); d.rotation.y = ry; box(w + 0.15, 0.25, 0.25, 0x6a7076, x, h, z, p).rotation.y = ry; return d; }
-const signTex = (draw, w = 1024, h = 512) => canvasTex(w, h, draw);
+const signTex = (draw, w = 2048, h = 1024) => canvasTex(w, h, draw);
 function panel(tex, w, h, x, y, z, p, ry = 0) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false })); m.position.set(x, y, z); m.rotation.y = ry; p.add(m); return m; }
 function signBoard(tex, w, h, x, y, z, p, ry = Math.PI / 4, legs = 0.8) {
   const s = new THREE.Group(); s.position.set(x, y, z); s.rotation.y = ry; p.add(s);
@@ -3882,7 +3882,7 @@ window.__npAreas = AREAS; window.__LODS = LODS;
   Object.values(G).forEach(g=>scene.add(g));if(strad.length)console.warn('straddle',strad.length,strad.slice(0,60))}
  // ---------- Agrilibrium databord + proefland met 3 mense in wit jasse; Projekte: 2 grondmonstertrekkers + Melior-bakkie ----------
  {const blocks=window.__npBlocks||(window.__npBlocks=[]);
-  const cTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t};
+  const cTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=16;return t};
   const bx=(w,h,d,m,x,y,z,p)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
   const cy=(r1,r2,h,m,x,y,z,p,s)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,s||10),m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o};
   const SPH=new THREE.SphereGeometry(1,12,9);
@@ -4050,7 +4050,7 @@ window.__npAreas = AREAS; window.__LODS = LODS;
    for(let j=0;j<k&&n<N;j++){const x=cx+(Math.random()-.5)*1.1,z=cz+(Math.random()-.5)*1.1,h=.5+Math.random()*.8;if(onRd(x,z))continue;o.position.set(x,0,z);o.rotation.set((Math.random()-.5)*.5,Math.random()*6,(Math.random()-.5)*.5);o.scale.set(1,h,1);o.updateMatrix();im.setMatrixAt(n,o.matrix);im.setColorAt(n,c.setHex(cols[(Math.random()*cols.length)|0]));n++}}
   im.count=n;im.instanceColor.needsUpdate=true;im.frustumCulled=false;im.userData.keep=1;scene.add(im)}
 
- logo.onload=()=>{drawBag();logoTex.needsUpdate=true};logo.src='img/logos/nylverspreiders.png';
+ logo.onload=()=>{drawBag();logoTex.needsUpdate=true};logo.src='img/logos/nylverspreiders.png?v=3';
 
  const rc=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;const cv=renderer.domElement;
  const hitAt=e=>{const r=cv.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(mv,camera);const h=rc.intersectObjects(picks,false)[0];window.__npHitPt=h&&h.point;return h&&h.object.userData.key};
