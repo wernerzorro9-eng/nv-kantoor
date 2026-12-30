@@ -921,7 +921,7 @@ kunsmisprogramme</span></button><button type="button" class="tlcard" id="tlmk"><
   ['pointerdown','click'].forEach(function(n){V.addEventListener(n,function(e){if(Date.now()-gOff<350){e.stopPropagation();e.preventDefault()}},true)});
   function closeG(){gv.hidden=true;gFs=false;gReset();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
   function openG(){gAt=Date.now();gmv=0;gv.hidden=false;document.getElementById('gx').setAttribute('aria-label',T[lang].close);gShow();document.getElementById('gx').focus({preventScroll:true});
-    try{if(gv.requestFullscreen)gv.requestFullscreen().then(function(){if(gv.hidden){if(document.fullscreenElement)document.exitFullscreen()}else gFs=true}).catch(function(){})}catch(err){}}
+    }
   vopen.addEventListener('click',function(e){e.preventDefault();openG()});
   document.getElementById('gx').addEventListener('click',function(){closeViewer()});
   // left / right through the pages while in the full view (buttons, swipe, arrow keys)
@@ -4178,7 +4178,7 @@ yield;window.__npAreas = AREAS; window.__LODS = LODS;
 <script>(function(){
 // Volskerm vir die aanbiedingskerm: net as dit as app geinstalleer is. Druk ESC om uit te gaan.
 var app=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: window-controls-overlay)').matches;
-if(!app||!document.documentElement.requestFullscreen)return;
+return; // geen volskerm meer nie: Chrome wys dan 'n grys boodskap
 var b=document.getElementById('fsbtn'),eers=true;
 function aan(){if(!document.fullscreenElement)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(function(){});}
 function wys(){b.style.display=document.fullscreenElement?'none':'block';}
