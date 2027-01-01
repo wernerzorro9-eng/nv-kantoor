@@ -1743,7 +1743,7 @@ function npCard(a){let c=$('npcard');if(!c){c=document.createElement('div');c.id
  c.setAttribute('aria-label',title);c.querySelector('.npx').setAttribute('aria-label',en?'Close':'Maak toe');
  const go=c.querySelector('.npgo');go.textContent='';(NPBR[sup]||[]).forEach(b=>{const img=document.querySelector('#hmgrid .hm-card img[alt="'+b+'"]');if(!img)return;const btn=document.createElement('button');btn.type='button';btn.textContent=en?'See '+b+' products':'Sien '+b+' se produkte';btn.addEventListener('click',()=>{npHide();img.closest('button').click()});go.appendChild(btn)});
  go.hidden=!go.childNodes.length;c.hidden=false}
-function npLogos(){if(window.__npLogos)return Promise.resolve();const o=window.__npLogos={};return Promise.race([Promise.all(['agricol','hygrotech','juava','kalkor','typhoon','winfert','hipro','agrilibrium','bontera','soygro','quantum'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{o[n]=i;r()};i.onerror=r;i.src=['hipro','agrilibrium','bontera','soygro','quantum'].includes(n)?'img/logos/'+n+'.png?v=3':'img/np/'+n+'.jpg?v=3'}))),new Promise(r=>setTimeout(r,6000))])}
+function npLogos(){if(window.__npLogos)return Promise.resolve();const o=window.__npLogos={};return Promise.race([Promise.all(['agricol','hygrotech','juava','kalkor','typhoon','winfert','hipro','agrilibrium','bontera','soygro','quantum'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{o[n]=i;r();(window.__npRedraw||[]).forEach(f=>{try{f()}catch(e){}})};i.onerror=r;i.src='img/np3/'+n+'.webp?v=1'}))),new Promise(r=>setTimeout(r,20000))])}
 
 $('fmpanel').addEventListener('click',e=>{if(e.target.id==='fmpanel')closePanel()});
 
@@ -2652,16 +2652,17 @@ function* build(){
   const ppl=[{x:-4.5,shirt:0x7c7b68,hair:0xb9b9b4,f:false},{x:-1.5,shirt:0xe6d6b8,hair:0xe3c47a,f:true},{x:1.5,shirt:0x6e6d57,hair:0xdcc07c,f:true},{x:4.5,shirt:0x4f4b4c,hair:0x7a5432,f:false}];
   const arms=[];
   ppl.forEach((p,i)=>{const g=new THREE.Group();g.position.set(p.x,0,PZ);g.rotation.y=(Math.random()-.5)*.3;scene.add(g);const sh=M(p.shirt),hr=M(p.hair);
-   [-1,1].forEach(s=>{lg(.14,.12,1.05,JN,s*.15,1.12,0,g);sp(SH,s*.15,.08,.08,.13,.09,.22,g)});
+   [-1,1].forEach((s,j)=>{const hp=new THREE.Group();hp.position.set(s*.15,1.12,0);g.add(hp);lg(.14,.13,.53,JN,0,0,0,hp);const kn=new THREE.Group();kn.position.set(0,-.52,0);hp.add(kn);sp(JN,0,0,0,.13,.13,.13,kn);lg(.13,.12,.53,JN,0,0,0,kn);sp(SH,0,-.52,.08,.13,.09,.22,kn);
+    if(j===(i%2)){hp.rotation.x=-.12;kn.rotation.x=.24}});
    const t=new THREE.Mesh(new THREE.CylinderGeometry(p.f?.3:.34,p.f?.27:.3,.8,12),sh);t.scale.z=.65;t.position.y=1.5;g.add(t);box(p.f?.56:.64,.1,.42,BLT,0,1.13,0,g);
    sp(sh,0,1.88,0,p.f?.34:.4,.12,.24,g);lg(.08,.09,.14,SK,0,2.02,0,g);
    sp(SK,0,2.24,0,.19,.23,.2,g);sp(hr,0,2.33,-.03,.2,.17,.2,g);if(p.f){const hb=box(.38,.5,.12,hr,0,2.12,-.14,g);hb.rotation.x=.1}
    eyes(g,.07,2.27,.17,.03);
    // left arm hangs, right arm waves from the shoulder
-   const la=new THREE.Group();la.position.set(-(p.f?.33:.38),1.82,0);g.add(la);lg(.07,.06,.75,sh,0,0,0,la);sp(SK,0,-.78,0,.08,.09,.08,la);la.rotation.z=-.12;
-   const ra=new THREE.Group();ra.position.set(p.f?.33:.38,1.82,0);g.add(ra);lg(.07,.06,.75,sh,0,0,0,ra);sp(SK,0,-.8,0,.08,.11,.05,ra);ra.rotation.z=2.6;arms.push([ra,i*1.3]);
+   const la=new THREE.Group();la.position.set(-(p.f?.33:.38),1.82,0);g.add(la);lg(.07,.066,.38,sh,0,0,0,la);const le=new THREE.Group();le.position.set(0,-.37,0);la.add(le);sp(sh,0,0,0,.066,.066,.066,le);lg(.066,.06,.37,sh,0,0,0,le);sp(SK,0,-.41,0,.08,.09,.08,le);la.rotation.z=-.12;le.rotation.x=-.3;
+   const ra=new THREE.Group();ra.position.set(p.f?.33:.38,1.82,0);g.add(ra);lg(.07,.066,.38,sh,0,0,0,ra);const re=new THREE.Group();re.position.set(0,-.37,0);ra.add(re);sp(sh,0,0,0,.066,.066,.066,re);lg(.066,.06,.37,sh,0,0,0,re);sp(SK,0,-.43,0,.08,.11,.05,re);ra.rotation.z=2.4;arms.push([ra,i*1.3,re]);
    g.traverse(m=>{if(m.isMesh)m.castShadow=true});g.scale.setScalar(1.15)});
-  let wt=0;tick.push(dt=>{wt+=dt;arms.forEach(([a,ph])=>{a.rotation.z=2.55+Math.sin(wt*5+ph)*.35;a.rotation.x=-.15})});
+  let wt=0;tick.push(dt=>{wt+=dt;arms.forEach(([a,ph,e])=>{a.rotation.z=2.4+Math.sin(wt*5+ph)*.12;a.rotation.x=-.15;e.rotation.z=.35+Math.sin(wt*5+ph)*.45})});
   // forklift: yellow body, black mast and forks in front (+z); drives a smooth oval around the group
   yield;const f=new THREE.Group();scene.add(f);const y=M(0xf2b705),k=M(0x222222);
   box(2.2,1.4,3,y,0,1.1,0,f);box(2,1.6,.2,k,0,2.3,-1.4,f);const wheels=[];[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(p=>{const w=cyl(.5,.5,.4,k,p[0]*1.15,.5,p[1]*1.1,f,12);w.rotation.z=Math.PI/2;wheels.push(w)});
@@ -3138,7 +3139,7 @@ function glassFront(w, h, x, y, z, p, cols = 6, rows = 2, ry = 0) {
   return g;
 }
 function rollerDoor(w, h, x, z, p, ry = 0) { const d = box(w, h, 0.06, M(0x8d949b, { map: corr, metal: 0.4, rough: 0.5 }), x, 0, z, p, { uv: [1, h * 3] }); d.rotation.y = ry; box(w + 0.15, 0.25, 0.25, 0x6a7076, x, h, z, p).rotation.y = ry; return d; }
-yield;const signTex = (draw, w = 2048, h = 1024) => canvasTex(w, h, draw);
+yield;const signTex = (draw, w = 2048, h = 1024) => { const t = canvasTex(w, h, draw); (window.__npRedraw || (window.__npRedraw = [])).push(() => { const c = t.image.getContext('2d'); c.clearRect(0, 0, w, h); draw(c, w, h); t.needsUpdate = true; }); return t; };
 function panel(tex, w, h, x, y, z, p, ry = 0) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false })); m.position.set(x, y, z); m.rotation.y = ry; p.add(m); return m; }
 function signBoard(tex, w, h, x, y, z, p, ry = Math.PI / 4, legs = 0.8) {
   const s = new THREE.Group(); s.position.set(x, y, z); s.rotation.y = ry; p.add(s);
@@ -3955,14 +3956,18 @@ yield;window.__npAreas = AREAS; window.__LODS = LODS;
   // mens: bene en arms hang aan skarniere sodat hulle kan loop en werk
   function human(o){const g=new THREE.Group(),b=new THREE.Group();g.add(b);
    const skin=M(o.skin),pants=M(o.pants),shoe=M(0x2a2420),shirt=M(o.shirt),hair=M(o.hair||0x1e1712);
-   const legs=[-1,1].map(s=>{const h=new THREE.Group();h.position.set(s*.11,.92,0);b.add(h);cy(.085,.07,.86,pants,0,-.43,0,h,8);bx(.13,.09,.27,shoe,0,-.88,.05,h);return h});
+   const knees=[],elbows=[];
+   const legs=[-1,1].map(s=>{const h=new THREE.Group();h.position.set(s*.11,.92,0);b.add(h);cy(.085,.075,.44,pants,0,-.22,0,h,8);const k=new THREE.Group();k.position.set(0,-.43,0);h.add(k);sp(pants,0,0,0,.076,.076,.076,k);cy(.075,.065,.43,pants,0,-.215,0,k,8);bx(.13,.09,.27,shoe,0,-.45,.05,k);knees.push(k);return h});
    bx(.42,.6,.24,shirt,0,1.22,0,b);
    if(o.coat){const cm=M(0xf6f7f4);bx(.47,.98,.29,cm,0,1.06,0,b);bx(.06,.5,.005,M(0xdfe2de),.0,1.25,.15,b);[-1,1].forEach(s=>bx(.02,.36,.3,cm,s*.24,.78,0,b))}
    cy(.055,.055,.1,skin,0,1.56,0,b,8);
    const head=new THREE.Group();head.position.set(0,1.69,0);b.add(head);sp(skin,0,0,0,.12,.14,.13,head);sp(hair,0,.04,-.02,.125,.11,.125,head);
    if(o.hat){const hm=M(o.hat);cy(.21,.21,.02,hm,0,.09,0,head,14);cy(.12,.13,.1,hm,0,.14,0,head,12)}
-   const arms=[-1,1].map(s=>{const h=new THREE.Group();h.position.set(s*.27,1.48,0);b.add(h);cy(.065,.055,.6,o.coat?M(0xf6f7f4):shirt,0,-.3,0,h,8);sp(skin,0,-.64,0,.06,.07,.06,h);return h});
-   g.userData.dyn=1;g.scale.setScalar(o.s||1);return {g,b,legs,arms,head}}
+   const am=o.coat?M(0xf6f7f4):shirt;
+   const arms=[-1,1].map(s=>{const h=new THREE.Group();h.position.set(s*.27,1.48,0);b.add(h);cy(.065,.06,.31,am,0,-.155,0,h,8);const e=new THREE.Group();e.position.set(0,-.3,0);h.add(e);sp(am,0,0,0,.06,.06,.06,e);cy(.06,.05,.3,am,0,-.15,0,e,8);sp(skin,0,-.34,0,.06,.07,.06,e);elbows.push(e);return h});
+   // knieë en elmboë buig vanself saam met die bene en arms
+   tick.push(()=>{legs.forEach((l,i)=>{const a=l.rotation.x;knees[i].rotation.x=.06+Math.max(0,a)*1.5+Math.max(0,-a)*.35});arms.forEach((a,i)=>{const x=a.rotation.x;elbows[i].rotation.x=o.noBend?0:-(.22+Math.max(0,-x)*.55)})});
+   g.userData.dyn=1;g.scale.setScalar(o.s||1);return {g,b,legs,arms,head,knees,elbows}}
 
   // ===== Agrilibrium: groot databord langs die gebou =====
   yield;{const X0=174,X1=198,BW=X1-X0,BH=BW/2,Z=21,Y0=1.6,acc=0x6c9c0c;
@@ -4017,14 +4022,14 @@ yield;window.__npAreas = AREAS; window.__LODS = LODS;
     // knipbord voor die bors, pen in die regterhand
     const cb=new THREE.Group();cb.position.set(-.04,1.2,.3);cb.rotation.x=-.95;h.b.add(cb);bx(.26,.34,.02,brown,0,0,0,cb);bx(.22,.28,.012,white,0,0,.015,cb);bx(.08,.03,.02,M(0x9aa0a6),0,.16,.02,cb);
     h.arms[0].rotation.set(-1.15,0,.35);h.arms[1].rotation.set(-1.0,0,-.3);
-    const pn=cy(.012,.012,.16,pen,0,-.66,.02,h.arms[1],6);pn.rotation.x=.6;
+    const pn=cy(.012,.012,.16,pen,0,-.36,.02,h.elbows[1],6);pn.rotation.x=.6;
     const ph=i*2.1;tick.push(dt=>{const t=performance.now()/1000+ph;h.arms[1].rotation.x=-1.0+Math.sin(t*6)*.06;h.arms[1].rotation.z=-.3+Math.sin(t*2.3)*.05;h.head.rotation.y=Math.sin(t*.35)*.5;h.head.rotation.x=.25+Math.sin(t*.5)*.1})})}
 
   // ===== Projekte: Melior-bakkie (wit enkelkajuit) =====
   const meliorTex=cTex(512,160,(g,W,H)=>{g.clearRect(0,0,W,H);g.font='bold 122px Arial, Helvetica, sans-serif';g.textBaseline='alphabetic';const y=128;
    const a='mel',b='\u0131',c='or',wa=g.measureText(a).width,wb=g.measureText(b).width,wc=g.measureText(c).width,x0=(W-wa-wb-wc)/2;
    g.fillStyle='#14306b';g.fillText(a,x0,y);g.fillText(b,x0+wa,y);g.fillText(c,x0+wa+wb,y);g.fillStyle='#f39200';g.beginPath();g.arc(x0+wa+wb/2,y-96,15,0,7);g.fill()});
-  {const S=1.35,bk=new THREE.Group();bk.position.set(28,.1,167);bk.rotation.y=Math.PI/2;bk.scale.setScalar(S);scene.add(bk);
+  {const S=1.8,bk=new THREE.Group();bk.position.set(28,.1,167);bk.rotation.y=Math.PI/2;bk.scale.setScalar(S);scene.add(bk);
    const wh=M(0xf7f7f5),blk=M(0x1c1c1c),glass=M(0x26313a),grey=M(0x6b6f73);
    bx(1.5,.28,4.9,M(0x2a2a2a),0,.5,-.1,bk);
    bx(1.8,.66,2.3,wh,0,.97,-1.45,bk);bx(1.78,.06,2.28,blk,0,1.33,-1.45,bk);
@@ -4088,7 +4093,7 @@ yield;window.__npAreas = AREAS; window.__LODS = LODS;
   window.__gates=G;
   function sampler(look,order,ph){const h=human(Object.assign({s:1.8},look));scene.add(h.g);
    const aug=new THREE.Group();h.b.add(aug);const red=M(0xc23a22),st=M(0x8a9196);cy(.025,.025,1.15,st,0,.575,0,aug,6);const tb=cy(.025,.025,.5,red,0,1.15,0,aug,6);tb.rotation.z=Math.PI/2;cy(.05,.04,.22,st,0,.11,0,aug,8);
-   const bu=new THREE.Group();h.arms[0].add(bu);bu.position.set(0,-.72,0);cy(.13,.11,.28,M(0xf2c200),0,-.1,0,bu,12);
+   const bu=new THREE.Group();h.elbows[0].add(bu);bu.position.set(0,-.42,0);cy(.13,.11,.28,M(0xf2c200),0,-.1,0,bu,12);
    const route=plan(order);let k=route.length-2,x=BAK[0]+ph,z=BAK[1],t=0,act=null;h.g.position.set(x,.1,z);const SPD=1.6;
    const rest=()=>{h.b.rotation.x=0;aug.position.set(.36,.15,.12);aug.rotation.y=0;h.legs.forEach(l=>l.rotation.x*=.8);h.arms[0].rotation.set(-.1,0,-.05);h.arms[1].rotation.set(-.2,0,.12)};
    act={act:'wait'};t=-ph*2;
