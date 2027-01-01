@@ -2889,8 +2889,8 @@ function plantMat(sway) {
 
 // ---------- plant models (unit: 1 board tile) ----------
 function maize(cob) {
-  const parts = [stalk(0.03, 0.018, 1.2, 0x6aa335, 5)];
-  for (let i = 0; i < 8; i++) parts.push(xf(leaf(R(0.5, 0.62), 0.085, R(0.5, 0.8), i % 2 ? 0x5fae32 : 0x72c040), { rx: R(0.5, 0.8), ry: i * 2.4 + R(-0.3, 0.3), t: [0, 0.18 + i * 0.12, 0] }));
+  const parts = [stalk(0.03, 0.018, 1.2, 0x1c6a1c, 5)]; // dieselfde donkergroen as die spilpunt-mielies
+  for (let i = 0; i < 8; i++) parts.push(xf(leaf(R(0.5, 0.62), 0.085, R(0.5, 0.8), 0x1e7d24), { rx: R(0.5, 0.8), ry: i * 2.4 + R(-0.3, 0.3), t: [0, 0.18 + i * 0.12, 0] }));
   for (let i = 0; i < 6; i++) parts.push(xf(stalk(0.005, 0.003, 0.22, 0xd9c27e, 3), { rz: 0.15 + i * 0.07, ry: i * 1.05, t: [0, 1.17, 0] }));
   // ripe cob with husk peeled back
   const cb = new THREE.Color(cob).multiplyScalar(1.3), c = [paint(new THREE.CylinderGeometry(0.036, 0.052, 0.24, 10).translate(0, 0.12, 0), cb), paint(new THREE.SphereGeometry(0.036, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 0.24, 0), cb)];
@@ -3413,8 +3413,8 @@ plant(F['Koring'], [wheat()], { row: 0.1, step: 0.075, top: 0.5, sway: 0.9, cols
 plant(F['Hawer'], [oats()], { row: 0.11, step: 0.085, top: 0.55, sway: 0.9, cols: [0xb9bd7a, 0xd8d49a, 0xa9b56a] });
 plant(F['Lusern'], [lucerne()], { row: 0.13, step: 0.11, top: 0.3, sway: 0.5, cols: [0x4f9a3a, 0x8a5fc8, 0x3f8a34] });
 plant(F['Weidings'], [pasture()], { scatter: 1, step: 0.11, row: 0.5, top: 0.3, sway: 1.2, cols: [0x5fa83a, 0x4e9632] });
-plant(F['Geel Mielies'], [maize(0xf2bd1f), maize(0xf5c52a)], { row: 0.32, step: 0.24, top: 1.7, sway: 0.05, shadow: 1, sc: [1.05, 1.3], dens: 1.3, cols: [0x5fae32, 0x72c040, 0xf2d27e] });
-plant(F['Wit Mielies'], [maize(0xf4eed8), maize(0xece3c4)], { row: 0.32, step: 0.24, top: 1.7, sway: 0.05, shadow: 1, sc: [1.05, 1.3], dens: 1.3, cols: [0x5fae32, 0x72c040, 0xf2d27e] });
+plant(F['Geel Mielies'], [maize(0xf2bd1f), maize(0xf5c52a)], { row: 0.32, step: 0.24, top: 1.7, sway: 0.05, shadow: 1, sc: [1.05, 1.3], dens: 1.3, cols: [0x1e7d24, 0x1c6a1c, 0xf2d27e] });
+plant(F['Wit Mielies'], [maize(0xf4eed8), maize(0xece3c4)], { row: 0.32, step: 0.24, top: 1.7, sway: 0.05, shadow: 1, sc: [1.05, 1.3], dens: 1.3, cols: [0x1e7d24, 0x1c6a1c, 0xf2d27e] });
 plant(F['Dekgewasse'], [radish(), vetch(), greenOat(), babala(), forageSorghum(), fabaBean()], { weights: [5, 5, 5, 0.7, 0.7, 1.2], scatter: 1, step: 0.08, row: 0.25, top: 0.95, sc: [1.1, 1.5], dens: 2.2, sway: 0.6, cols: [0x4b8d3a, 0x7a4ab8, 0x6aab3e, 0xa89a6c] });
 plant(F['Kanola'], [canola()], { row: 0.12, step: 0.095, top: 0.6, sway: 0.5, cols: [0xf7dc12, 0xf0c808, 0x6f9a3a] });
 plant(F['Sorghum'], [sorghum()], { row: 0.3, step: 0.2, top: 1.2, sway: 0.07, shadow: 1, cols: [0x5b8c30, 0x93391b, 0x7e2d15] });
